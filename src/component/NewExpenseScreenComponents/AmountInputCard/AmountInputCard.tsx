@@ -1,0 +1,121 @@
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  useColorScheme,
+  View,
+} from "react-native";
+import React from "react";
+import { fs, hp, sp, wp } from "../../../constant/RESPONSIVE";
+import { color } from "../../../constant/COLOR";
+import { WandSparkles } from "lucide-react-native";
+
+interface AmountInputCardType extends TextInputProps {
+  label: string;
+  placeholder: string;
+  amountSpent: string | null;
+  setAmountSpent: React.Dispatch<React.SetStateAction<string | null>>;
+}
+
+export default function AmountInputCard({
+  label,
+  placeholder = "Amount Spent",
+  amountSpent,
+  setAmountSpent,
+}: AmountInputCardType) {
+  const isDark = useColorScheme() === "dark";
+
+  return (
+    <View style={styles.amountInputCardContainer}>
+      <View style={styles.inputLabelContainer}>
+        <Text
+          style={[
+            styles.inputLabelTextStyle,
+            {
+              color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+            },
+          ]}
+        >
+          {label}
+        </Text>
+      </View>
+
+      <View
+        style={[
+          styles.inputBox,
+          {
+            backgroundColor: isDark
+              ? color.dark.TertiaryBackground
+              : color.light.TertiaryBackground,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.currencyTextStyle,
+            {
+              color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+            },
+          ]}
+        >
+          $
+        </Text>
+
+        <TextInput
+          placeholder={placeholder}
+          placeholderTextColor={
+            isDark ? color.dark.TertiaryText : color.light.TertiaryText
+          }
+          keyboardType="numeric"
+          value={amountSpent as string}
+          onChangeText={(t) => setAmountSpent(t)}
+          style={[
+            styles.inputBoxFieldStyle,
+            {
+              color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+            },
+          ]}
+        />
+
+        {/* <WandSparkles /> */}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  amountInputCardContainer: {
+    width: "100%",
+  },
+
+  inputLabelContainer: {
+    marginVertical: hp * 0.01,
+  },
+  inputLabelTextStyle: {
+    fontWeight: "500",
+    fontSize: fs * 16,
+  },
+
+  inputBox: {
+    height: hp * 0.065,
+    backgroundColor: "red",
+    borderRadius: sp * 3,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  currencyTextStyle: {
+    fontWeight: "500",
+    fontSize: fs * 28,
+  },
+
+  inputBoxFieldStyle: {
+    width: "90%",
+    height: "80%",
+    fontSize: fs * 22,
+    borderRadius: sp * 3,
+    paddingHorizontal: wp * 0.05,
+  },
+});
