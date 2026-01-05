@@ -68,6 +68,7 @@ export default function AmountInputCard({
             isDark ? color.dark.TertiaryText : color.light.TertiaryText
           }
           keyboardType="numeric"
+          returnKeyType="default"
           value={amountSpent as string}
           onChangeText={(t) => setAmountSpent(t)}
           style={[

@@ -1,3 +1,4 @@
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import UnAuthenticated from "./UnAuthenticated";
@@ -11,7 +12,9 @@ export default function RootNavigation() {
 
   return (
     <NavigationContainer>
-      {rootKey ? <Authenticated /> : <UnAuthenticated />}
+      <KeyboardProvider>
+        {rootKey ? <Authenticated /> : <UnAuthenticated />}
+      </KeyboardProvider>
     </NavigationContainer>
   );
 }

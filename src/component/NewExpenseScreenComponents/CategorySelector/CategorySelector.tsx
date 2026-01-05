@@ -73,7 +73,8 @@ export default function CategorySelector({
       </>
     );
   } else {
-    return <ActivityIndicator />;
+    // return <ActivityIndicator />;
+    return <></>;
   }
   //
 }

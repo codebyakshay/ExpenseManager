@@ -28,7 +28,6 @@ export default function CategoryChip({
   selectedCategory,
   setSelectedCategory,
 }: CategoryChipType) {
-  console.log("selectedCategory", selectedCategory);
   const isDark = useColorScheme() === "dark";
   const Icon = CATEGORY_ICONS[categoryIcon];
 
