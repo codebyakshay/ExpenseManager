@@ -7,10 +7,36 @@ import { font } from "../../constant/FONT";
 interface ButtonProps {
   title: string;
   onPress?: () => void;
+  isPrimary?: boolean;
 }
 
-export default function Button({ title, onPress }: ButtonProps) {
+export default function Button({
+  title,
+  onPress,
+  isPrimary = true,
+}: ButtonProps) {
   const isDark = useColorScheme() === "dark";
+
+  function getButtonBackgrounColor(
+    isDark: boolean,
+    isPrimary: boolean,
+  ): string {
+    if (isPrimary) {
+      return isDark
+        ? color.dark.PrimaryBlueAccent
+        : color.light.PrimaryBlueAccent;
+    } else {
+      return "";
+    }
+  }
+
+  function fontColor(isDark: boolean, isPrimary: boolean) {
+    if (isPrimary) {
+      return isDark ? color.dark.TextOnPrimary : color.light.TextOnPrimary;
+    } else {
+      return isDark ? color.dark.TextOnPrimary : color.light.TertiaryText;
+    }
+  }
 
   return (
     <Pressable
@@ -18,10 +44,7 @@ export default function Button({ title, onPress }: ButtonProps) {
       style={({ pressed }) => [
         styles.btnContainer,
         {
-          backgroundColor: isDark
-            ? color.dark.PrimaryBlueAccent
-            : color.light.PrimaryBlueAccent,
-
+          backgroundColor: getButtonBackgrounColor(isDark, isPrimary),
           opacity: pressed ? 0.6 : 1,
         },
       ]}
@@ -30,9 +53,9 @@ export default function Button({ title, onPress }: ButtonProps) {
         style={[
           styles.btnTextStyle,
           {
-            color: isDark
-              ? color.dark.TextOnPrimary
-              : color.light.TextOnPrimary,
+            color: fontColor(isDark, isPrimary),
+
+            fontWeight: isPrimary ? "400" : "300",
           },
         ]}
       >
@@ -53,6 +76,6 @@ const styles = StyleSheet.create({
 
   btnTextStyle: {
     fontSize: fs * 22,
-    fontWeight: "400",
+    fontWeight: "100",
   },
 });

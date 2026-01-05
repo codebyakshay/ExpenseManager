@@ -1,12 +1,14 @@
 import { StyleSheet, Text, View } from "react-native";
 import DatePickerField from "./DatePickerField/DatePickerField";
 import TimePickerField from "./TimePickerField/TimePickerField";
+import { Dispatch } from "react";
 
 interface DateTimeRowType {
-  date: string;
-  setDate: React.Dispatch<React.SetStateAction<string>>;
+  date: Date;
+  setDate: Dispatch<React.SetStateAction<Date>>;
+
   time: string;
-  setTime: React.Dispatch<React.SetStateAction<string>>;
+  setTime: Dispatch<React.SetStateAction<string>>;
 }
 
 export default function DateTimeRow({
@@ -16,9 +18,15 @@ export default function DateTimeRow({
   setTime,
 }: DateTimeRowType) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center" }}>
-      <DatePickerField date={date} setDate={setDate} placeholder={"Date"} />
-      <TimePickerField />
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+      }}
+    >
+      <DatePickerField date={date} setDate={setDate} label="Date" />
+      <TimePickerField time={time} setTime={setTime} label="Time" />
     </View>
   );
 }

@@ -1,10 +1,11 @@
 // src/storage/categoryRepo.ts
 
+import { CategoryIconName } from "../constant/CATEGORYICONS";
 import { openDatabase } from "./database";
 
 export type CategoryInput = {
   categoryName: string;
-  iconName: string;
+  iconName: CategoryIconName;
   iconColor: string;
 };
 

@@ -63,7 +63,7 @@ export default function VendorInput({
           placeholderTextColor={
             isDark ? color.dark.TertiaryText : color.light.TertiaryText
           }
-          keyboardType="numeric"
+          keyboardType="default"
           value={vendorName as string}
           onChangeText={(t) => setVendorName(t)}
           style={[
