@@ -7,7 +7,6 @@ import { useEffect } from "react";
 import { AuthProvider } from "./auth/AuthContext";
 import { initDatabase } from "./storage/schema";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { createCategory } from "./storage/categoryRepo";
 
 function Bootstrap() {
   const { hasKey, createKey } = useSecureKey();

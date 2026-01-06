@@ -31,7 +31,6 @@ export default function AddExpenseScreen() {
     number | undefined
   >();
   const [categoryData, setCategoryData] = useState<CategoryDataType[]>([]);
-
   const [note, setNote] = useState<string | undefined>("");
 
   async function getCategoryData() {
@@ -43,10 +42,7 @@ export default function AddExpenseScreen() {
     }
   }
 
-  async function clearCategory() {
-    await deleteAllCategory();
-  }
-
+  console.log("date and time", date, time);
   useEffect(() => {
     getCategoryData();
   }, []);
@@ -60,11 +56,9 @@ export default function AddExpenseScreen() {
             : color.light.PrimaryBackground,
         }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={
-          {
-            // paddingBottom: -(hp * 2),
-          }
-        }
+        contentContainerStyle={{
+          paddingVertical: hp * 0.02,
+        }}
         keyboardDismissMode="interactive"
       >
         <MainScreen>

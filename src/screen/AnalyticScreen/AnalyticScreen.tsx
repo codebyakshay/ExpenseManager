@@ -60,6 +60,6 @@ const styles = StyleSheet.create({
     height: 1,
     borderWidth: 0.5,
 
-    marginVertical: hp * 0.02,
+    marginVertical: hp * 0.005,
   },
 });

@@ -9,6 +9,7 @@ import React, { Dispatch, SetStateAction } from "react";
 import { fs, hp, sp, wp } from "../../../../constant/RESPONSIVE";
 import { color } from "../../../../constant/COLOR";
 import { CATEGORY_ICONS } from "../../../../constant/CATEGORYICONS";
+import { hexToRgbaFromPercent } from "../../../../util/color";
 
 interface CategoryChipType {
   id: number;
@@ -42,8 +43,8 @@ export default function CategoryChip({
                 ? color.dark.PrimaryBlue
                 : color.light.PrimaryBlue
               : isDark
-              ? color.dark.TertiaryBackground
-              : color.light.TertiaryBackground,
+              ? color.dark.SecondaryBackground
+              : color.light.SecondaryBackground,
         },
       ]}
       onPress={() => setSelectedCategory(id)}
@@ -52,9 +53,10 @@ export default function CategoryChip({
         style={[
           styles.iconContainer,
           {
-            backgroundColor: isDark
-              ? color.dark.PrimaryBackground
-              : color.light.PrimaryBackground,
+            backgroundColor: hexToRgbaFromPercent(categoryIconColor, 20),
+
+            borderWidth: 1,
+            borderColor: hexToRgbaFromPercent(categoryIconColor, 40),
           },
         ]}
       >
@@ -81,7 +83,7 @@ const styles = StyleSheet.create({
   chipContainer: {
     borderRadius: 99,
     paddingHorizontal: wp * 0.03,
-    paddingVertical: hp * 0.009,
+    paddingVertical: hp * 0.006,
     flexDirection: "row",
     justifyContent: "flex-start",
     alignItems: "center",
@@ -92,8 +94,9 @@ const styles = StyleSheet.create({
     padding: sp * 1.6,
     borderRadius: 99,
   },
+
   categoryNameTextStyle: {
-    fontSize: fs * 18,
-    fontWeight: "400",
+    fontSize: fs * 16,
+    fontWeight: "300",
   },
 });
