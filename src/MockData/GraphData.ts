@@ -1,0 +1,37 @@
+export const DAILY_OCTOBER_DATA = [
+  { day: 1, total: 120 },
+  { day: 2, total: 80 },
+  { day: 3, total: 120 },
+  { day: 4, total: 240 },
+  { day: 5, total: 310 },
+  { day: 6, total: 95 },
+  { day: 7, total: 60 },
+
+  { day: 8, total: 140 },
+  { day: 9, total: 90 },
+  { day: 10, total: 120 },
+  { day: 11, total: 260 },
+  { day: 12, total: 330 },
+  { day: 13, total: 110 },
+  { day: 14, total: 70 },
+
+  { day: 15, total: 180 },
+  { day: 16, total: 130 },
+  { day: 17, total: 120 },
+  { day: 18, total: 290 },
+  { day: 19, total: 360 },
+  { day: 20, total: 150 },
+  { day: 21, total: 85 },
+
+  { day: 22, total: 200 },
+  { day: 23, total: 145 },
+  { day: 24, total: 120 },
+  { day: 25, total: 310 },
+  { day: 26, total: 400 },
+  { day: 27, total: 170 },
+  { day: 28, total: 90 },
+
+  { day: 29, total: 220 },
+  { day: 30, total: 160 },
+  { day: 31, total: 250 },
+];
