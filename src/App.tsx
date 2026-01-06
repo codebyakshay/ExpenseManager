@@ -26,12 +26,12 @@ function Bootstrap() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AuthProvider>
         <SafeAreaProvider>
           <Bootstrap />
         </SafeAreaProvider>
-      </GestureHandlerRootView>
-    </AuthProvider>
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }

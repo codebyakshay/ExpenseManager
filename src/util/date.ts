@@ -1,3 +1,7 @@
+//
+
+import { MONTH } from "../MockData/Months";
+
 export function formatTransactionDate(timestamp: number): string {
   const inputDate = new Date(timestamp);
   const today = new Date();
@@ -44,4 +48,10 @@ export function formatTransactionDate(timestamp: number): string {
   const paddedMonth = String(inputDate.getMonth() + 1).padStart(2, "0");
 
   return `${paddedDay}-${paddedMonth}-${year}`;
+}
+
+export function getMonthNameFromNumber(monthNumber: number): string {
+  return (
+    MONTH.find((m) => m.value === monthNumber)?.monthName ?? "Invalid month"
+  );
 }
