@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
 
   inputLabelContainer: {
-    marginVertical: hp * 0.01,
+    marginBottom: hp * 0.01,
   },
   inputLabelTextStyle: {
     fontWeight: "500",

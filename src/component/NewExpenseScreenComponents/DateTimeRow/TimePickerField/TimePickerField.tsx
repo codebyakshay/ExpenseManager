@@ -74,12 +74,12 @@ export default function TimePickerField({
         onPress={() => setShow(true)}
       >
         <Clock5
-          color={isDark ? color.dark.PrimaryText : color.light.PrimaryText}
+          color={isDark ? color.dark.PrimaryBlue : color.light.PrimaryBlue}
         />
 
         <Text
           style={{
-            color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+            color: isDark ? color.dark.PrimaryBlue : color.light.PrimaryBlue,
           }}
         >
           {formatTime(transactionDateTime)}

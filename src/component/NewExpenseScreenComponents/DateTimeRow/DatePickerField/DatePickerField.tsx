@@ -66,12 +66,12 @@ export default function DatePickerField({
         onPress={() => setShow(true)}
       >
         <CalendarMinus2
-          color={isDark ? color.dark.PrimaryText : color.light.PrimaryText}
+          color={isDark ? color.dark.PrimaryBlue : color.light.PrimaryBlue}
         />
 
         <Text
           style={{
-            color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+            color: isDark ? color.dark.PrimaryBlue : color.light.PrimaryBlue,
           }}
         >
           {transactionDateTime.toDateString()}

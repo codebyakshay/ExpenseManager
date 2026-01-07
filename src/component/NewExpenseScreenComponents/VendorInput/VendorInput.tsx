@@ -55,13 +55,13 @@ export default function VendorInput({
         ]}
       >
         <ShoppingCart
-          color={isDark ? color.dark.PrimaryText : color.light.PrimaryText}
+          color={isDark ? color.dark.Warning : color.light.Warning}
         />
 
         <TextInput
           placeholder={placeholder}
           placeholderTextColor={
-            isDark ? color.dark.TertiaryText : color.light.TertiaryText
+            isDark ? color.dark.Warning : color.light.Warning
           }
           keyboardType="default"
           value={vendorName as string}
@@ -69,7 +69,7 @@ export default function VendorInput({
           style={[
             styles.inputBoxFieldStyle,
             {
-              color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+              color: isDark ? color.dark.Warning : color.light.Warning,
             },
           ]}
         />
@@ -82,11 +82,11 @@ export default function VendorInput({
 
 const styles = StyleSheet.create({
   amountInputCardContainer: {
-    width: "100%",
+    flex: 1,
   },
 
   inputLabelContainer: {
-    marginVertical: hp * 0.01,
+    marginBottom: hp * 0.01,
   },
   inputLabelTextStyle: {
     fontWeight: "500",
@@ -100,6 +100,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: wp * 0.03,
   },
 
   currencyTextStyle: {
@@ -110,8 +111,9 @@ const styles = StyleSheet.create({
   inputBoxFieldStyle: {
     width: "90%",
     height: "80%",
-    fontSize: fs * 22,
+    fontSize: fs * 18,
     borderRadius: sp * 3,
     paddingHorizontal: wp * 0.05,
+    fontWeight: "600",
   },
 });

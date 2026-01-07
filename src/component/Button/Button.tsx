@@ -81,7 +81,7 @@ export default function Button({
             {
               color: fontColor(isDark, isPrimary),
 
-              fontWeight: isPrimary ? "400" : "300",
+              fontWeight: isPrimary ? "600" : "500",
             },
           ]}
         >

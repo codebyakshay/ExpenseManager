@@ -109,24 +109,18 @@ export default function ReceiptPreviewCard({
             {imageData?.uri ? (
               <Crop
                 size={sp * 6}
-                color={
-                  isDark ? color.dark.PrimaryText : color.light.PrimaryText
-                }
+                color={isDark ? color.dark.Warning : color.light.Warning}
               />
             ) : (
               <Aperture
                 size={sp * 6}
-                color={
-                  isDark ? color.dark.PrimaryText : color.light.PrimaryText
-                }
+                color={isDark ? color.dark.Warning : color.light.Warning}
               />
             )}
 
             <Text
               style={{
-                color: isDark
-                  ? color.dark.PrimaryText
-                  : color.light.PrimaryText,
+                color: isDark ? color.dark.Warning : color.light.Warning,
                 fontWeight: "600",
               }}
             >

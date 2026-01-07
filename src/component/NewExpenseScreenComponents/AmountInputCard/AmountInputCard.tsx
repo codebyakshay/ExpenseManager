@@ -55,7 +55,9 @@ export default function AmountInputCard({
           style={[
             styles.currencyTextStyle,
             {
-              color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+              color: isDark
+                ? color.dark.SuccessSynced
+                : color.light.SuccessSynced,
             },
           ]}
         >
@@ -65,7 +67,7 @@ export default function AmountInputCard({
         <TextInput
           placeholder={placeholder}
           placeholderTextColor={
-            isDark ? color.dark.TertiaryText : color.light.TertiaryText
+            isDark ? color.dark.SuccessSynced : color.light.SuccessSynced
           }
           keyboardType="numeric"
           returnKeyType="default"
@@ -74,7 +76,9 @@ export default function AmountInputCard({
           style={[
             styles.inputBoxFieldStyle,
             {
-              color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+              color: isDark
+                ? color.dark.SuccessSynced
+                : color.light.SuccessSynced,
             },
           ]}
         />
@@ -87,11 +91,13 @@ export default function AmountInputCard({
 
 const styles = StyleSheet.create({
   amountInputCardContainer: {
-    width: "100%",
+    // width: "100%",
+    // width: "46%",
+    flex: 1,
   },
 
   inputLabelContainer: {
-    marginVertical: hp * 0.01,
+    marginBottom: hp * 0.01,
   },
   inputLabelTextStyle: {
     fontWeight: "500",
@@ -105,6 +111,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: wp * 0.03,
   },
 
   currencyTextStyle: {
@@ -115,8 +122,9 @@ const styles = StyleSheet.create({
   inputBoxFieldStyle: {
     width: "90%",
     height: "80%",
-    fontSize: fs * 22,
+    fontSize: fs * 18,
     borderRadius: sp * 3,
     paddingHorizontal: wp * 0.05,
+    fontWeight: "600",
   },
 });
