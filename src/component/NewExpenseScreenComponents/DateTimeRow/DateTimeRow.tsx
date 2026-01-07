@@ -1,21 +1,16 @@
 import { StyleSheet, Text, View } from "react-native";
 import DatePickerField from "./DatePickerField/DatePickerField";
 import TimePickerField from "./TimePickerField/TimePickerField";
-import { Dispatch } from "react";
+import { Dispatch, SetStateAction } from "react";
 
 interface DateTimeRowType {
-  date: Date;
-  setDate: Dispatch<React.SetStateAction<Date>>;
-
-  time: string;
-  setTime: Dispatch<React.SetStateAction<string>>;
+  transactionDateTime: Date;
+  setTransactionDateTime: Dispatch<SetStateAction<Date>>;
 }
 
 export default function DateTimeRow({
-  date,
-  setDate,
-  time,
-  setTime,
+  transactionDateTime,
+  setTransactionDateTime,
 }: DateTimeRowType) {
   return (
     <View
@@ -25,8 +20,16 @@ export default function DateTimeRow({
         justifyContent: "space-between",
       }}
     >
-      <DatePickerField date={date} setDate={setDate} label="Date" />
-      <TimePickerField time={time} setTime={setTime} label="Time" />
+      <DatePickerField
+        label="Date"
+        transactionDateTime={transactionDateTime}
+        setTransactionDateTime={setTransactionDateTime}
+      />
+      <TimePickerField
+        label="Time"
+        transactionDateTime={transactionDateTime}
+        setTransactionDateTime={setTransactionDateTime}
+      />
     </View>
   );
 }

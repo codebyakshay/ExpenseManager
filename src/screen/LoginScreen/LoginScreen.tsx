@@ -14,6 +14,9 @@ import RippleAnimationBiomatrics from "../../component/RippleAnimationBiomatrics
 import { useSecureKey } from "../../hook/useSecureKey";
 import { useAuth } from "../../auth/AuthContext";
 import MainScreen from "../../component/MainScreen/MainScreen";
+import { createCategory } from "../../storage/categoryRepo";
+import { categoryData } from "../../MockData/CATEGORY";
+import { CategoryDataType } from "../../types/categoryDataType";
 
 export default function LoginScreen() {
   const isDark = useColorScheme() === "dark";
@@ -22,6 +25,7 @@ export default function LoginScreen() {
 
   async function handleUnlock() {
     // const key = await unlockKey();
+
     const key = "jdwbajdbkjawdhkuahbdkj";
 
     // console.log("key", key);

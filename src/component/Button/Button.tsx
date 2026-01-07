@@ -1,33 +1,47 @@
-import { Pressable, StyleSheet, Text, useColorScheme } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  Text,
+  useColorScheme,
+} from "react-native";
 import React from "react";
-import { fs, hp, sp, wp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
-import { font } from "../../constant/FONT";
+import { styles } from "./styles";
 
 interface ButtonProps {
   title: string;
   onPress?: () => void;
   isPrimary?: boolean;
+  isDisabled?: boolean;
+  isLoading?: boolean;
 }
 
 export default function Button({
   title,
   onPress,
   isPrimary = true,
+  isDisabled = false,
+  isLoading = false,
 }: ButtonProps) {
   const isDark = useColorScheme() === "dark";
 
   function getButtonBackgrounColor(
     isDark: boolean,
     isPrimary: boolean,
+    isDisabled: boolean,
+    isLoading: boolean,
   ): string {
+    if (isDisabled || isLoading) {
+      return isDark ? color.dark.TertiaryText : color.light.TertiaryText;
+    }
+
     if (isPrimary) {
       return isDark
         ? color.dark.PrimaryBlueAccent
         : color.light.PrimaryBlueAccent;
-    } else {
-      return "";
     }
+
+    return "";
   }
 
   function fontColor(isDark: boolean, isPrimary: boolean) {
@@ -40,42 +54,40 @@ export default function Button({
 
   return (
     <Pressable
+      disabled={isDisabled || isLoading}
       onPress={onPress}
       style={({ pressed }) => [
         styles.btnContainer,
         {
-          backgroundColor: getButtonBackgrounColor(isDark, isPrimary),
+          backgroundColor: getButtonBackgrounColor(
+            isDark,
+            isPrimary,
+            isDisabled,
+            isLoading,
+          ),
           opacity: pressed ? 0.6 : 1,
         },
       ]}
     >
-      <Text
-        style={[
-          styles.btnTextStyle,
-          {
-            color: fontColor(isDark, isPrimary),
+      {isLoading ? (
+        <ActivityIndicator
+          size={"small"}
+          color={isDark ? color.dark.TextOnPrimary : color.light.TextOnPrimary}
+        />
+      ) : (
+        <Text
+          style={[
+            styles.btnTextStyle,
+            {
+              color: fontColor(isDark, isPrimary),
 
-            fontWeight: isPrimary ? "400" : "300",
-          },
-        ]}
-      >
-        {title}
-      </Text>
+              fontWeight: isPrimary ? "400" : "300",
+            },
+          ]}
+        >
+          {title}
+        </Text>
+      )}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  btnContainer: {
-    height: hp * 0.058,
-    // width: wp * 0.95,
-    borderRadius: sp * 3,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  btnTextStyle: {
-    fontSize: fs * 22,
-    fontWeight: "100",
-  },
-});

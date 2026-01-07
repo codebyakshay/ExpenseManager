@@ -53,15 +53,15 @@ export default function CategoryChip({
         style={[
           styles.iconContainer,
           {
-            backgroundColor: hexToRgbaFromPercent(categoryIconColor, 20),
+            backgroundColor: hexToRgbaFromPercent(categoryIconColor, 10),
 
             borderWidth: 1,
-            borderColor: hexToRgbaFromPercent(categoryIconColor, 40),
+            borderColor: hexToRgbaFromPercent(categoryIconColor, 30),
           },
         ]}
       >
         {Icon && (
-          <Icon size={fs * 20} color={categoryIconColor} strokeWidth={3} />
+          <Icon size={fs * 15} color={categoryIconColor} strokeWidth={3} />
         )}
       </View>
 
@@ -97,6 +97,6 @@ const styles = StyleSheet.create({
 
   categoryNameTextStyle: {
     fontSize: fs * 16,
-    fontWeight: "300",
+    fontWeight: "500",
   },
 });

@@ -1,15 +1,11 @@
 // src/storage/categoryRepo.ts
 
-import { CategoryIconName } from "../constant/CATEGORYICONS";
+import { CategoryDataType } from "../types/categoryDataType";
 import { openDatabase } from "./database";
 
-export type CategoryInput = {
-  categoryName: string;
-  iconName: CategoryIconName;
-  iconColor: string;
-};
-
-export async function createCategory(input: CategoryInput | CategoryInput[]) {
+export async function createCategory(
+  input: CategoryDataType | CategoryDataType[],
+) {
   const db = await openDatabase();
 
   const categories = Array.isArray(input) ? input : [input];
@@ -22,9 +18,9 @@ export async function createCategory(input: CategoryInput | CategoryInput[]) {
 
   for (const item of categories) {
     await db.executeSql(insertQuery, [
-      item.categoryName,
-      item.iconName,
-      item.iconColor,
+      item.category_name,
+      item.category_icon_name,
+      item.category_color,
       Date.now(),
     ]);
   }

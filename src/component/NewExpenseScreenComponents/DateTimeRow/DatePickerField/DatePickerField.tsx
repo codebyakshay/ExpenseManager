@@ -8,26 +8,36 @@ import {
   TouchableOpacity,
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { Dispatch, useState } from "react";
+import { Dispatch, useEffect, useState } from "react";
 import { color } from "../../../../constant/COLOR";
 import { fs, hp, sp, wp } from "../../../../constant/RESPONSIVE";
 import Button from "../../../Button/Button";
 import { CalendarMinus2, ShoppingCart } from "lucide-react-native";
+import { styles } from "./styles";
 
 interface DatePickerFieldType {
-  date: Date;
-  setDate: Dispatch<React.SetStateAction<Date>>;
   label: string;
+  transactionDateTime: Date;
+  setTransactionDateTime: Dispatch<React.SetStateAction<Date>>;
 }
 
 export default function DatePickerField({
-  date,
-  setDate,
   label,
+  transactionDateTime,
+  setTransactionDateTime,
 }: DatePickerFieldType) {
   const isDark = useColorScheme() === "dark";
   const [show, setShow] = useState(false);
-  const [tempDate, setTempDate] = useState(date);
+
+  // temp state always derived from single source of truth
+  const [tempDate, setTempDate] = useState<Date>(transactionDateTime);
+
+  // keep tempDate in sync when modal opens
+  useEffect(() => {
+    if (show) {
+      setTempDate(transactionDateTime);
+    }
+  }, [show, transactionDateTime]);
 
   return (
     <View style={styles.pickerBtnContainer}>
@@ -64,17 +74,14 @@ export default function DatePickerField({
             color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
           }}
         >
-          {date.toDateString()}
+          {transactionDateTime.toDateString()}
         </Text>
       </TouchableOpacity>
 
       {show && (
         <Modal transparent animationType="slide">
           <Pressable
-            style={{
-              flex: 1,
-              justifyContent: "flex-end",
-            }}
+            style={{ flex: 1, justifyContent: "flex-end" }}
             onPress={() => setShow(false)}
           >
             <View
@@ -89,19 +96,30 @@ export default function DatePickerField({
                 value={tempDate}
                 mode="date"
                 display="spinner"
-                onChange={(e, d) => d && setTempDate(d)}
+                onChange={(e, d) => {
+                  if (d) setTempDate(d);
+                }}
               />
 
               <View style={{ minHeight: hp * 0.1, gap: wp * 0.02 }}>
                 <Button
-                  title="Cancle"
+                  title="Cancel"
                   onPress={() => setShow(false)}
                   isPrimary={false}
                 />
+
                 <Button
                   title="Confirm"
                   onPress={() => {
-                    setDate(tempDate);
+                    setTransactionDateTime((prev) => {
+                      const updated = new Date(prev);
+                      updated.setFullYear(
+                        tempDate.getFullYear(),
+                        tempDate.getMonth(),
+                        tempDate.getDate(),
+                      );
+                      return updated;
+                    });
                     setShow(false);
                   }}
                 />
@@ -113,27 +131,3 @@ export default function DatePickerField({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  pickerBtnContainer: {
-    width: "48%",
-  },
-
-  inputLabelContainer: {
-    marginVertical: hp * 0.01,
-  },
-  inputLabelTextStyle: {
-    fontWeight: "500",
-    fontSize: fs * 16,
-  },
-
-  inputBox: {
-    height: hp * 0.065,
-    backgroundColor: "red",
-    borderRadius: sp * 3,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: wp * 0.04,
-  },
-});

@@ -8,37 +8,36 @@ import {
   TouchableOpacity,
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { Dispatch, useState } from "react";
+import { Dispatch, useEffect, useState } from "react";
 import { color } from "../../../../constant/COLOR";
-import { fs, hp, sp, wp } from "../../../../constant/RESPONSIVE";
+import { hp, wp } from "../../../../constant/RESPONSIVE";
 import Button from "../../../Button/Button";
 import { Clock5 } from "lucide-react-native";
+import { styles } from "./styles";
 
 interface TimePickerFieldType {
-  time: string;
-  setTime: Dispatch<React.SetStateAction<string>>;
   label: string;
+  transactionDateTime: Date;
+  setTransactionDateTime: Dispatch<React.SetStateAction<Date>>;
 }
 
 export default function TimePickerField({
-  time,
-  setTime,
   label,
+  transactionDateTime,
+  setTransactionDateTime,
 }: TimePickerFieldType) {
   const isDark = useColorScheme() === "dark";
   const [show, setShow] = useState(false);
 
-  // Convert time string → Date object
-  const getInitialTime = () => {
-    if (!time) return new Date();
-    const [hours, minutes] = time.split(":").map(Number);
-    const d = new Date();
-    d.setHours(hours);
-    d.setMinutes(minutes);
-    return d;
-  };
+  // temp state always derived from single source of truth
+  const [tempTime, setTempTime] = useState<Date>(transactionDateTime);
 
-  const [tempTime, setTempTime] = useState<Date>(getInitialTime());
+  // keep tempTime synced when modal opens
+  useEffect(() => {
+    if (show) {
+      setTempTime(transactionDateTime);
+    }
+  }, [show, transactionDateTime]);
 
   const formatTime = (date: Date) => {
     return date.toLocaleTimeString([], {
@@ -83,7 +82,7 @@ export default function TimePickerField({
             color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
           }}
         >
-          {time || "Select Time"}
+          {formatTime(transactionDateTime)}
         </Text>
       </TouchableOpacity>
 
@@ -120,7 +119,16 @@ export default function TimePickerField({
                 <Button
                   title="Confirm"
                   onPress={() => {
-                    setTime(formatTime(tempTime));
+                    setTransactionDateTime((prev) => {
+                      const updated = new Date(prev);
+                      updated.setHours(
+                        tempTime.getHours(),
+                        tempTime.getMinutes(),
+                        0,
+                        0,
+                      );
+                      return updated;
+                    });
                     setShow(false);
                   }}
                 />
@@ -132,28 +140,3 @@ export default function TimePickerField({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  pickerBtnContainer: {
-    width: "48%",
-  },
-
-  inputLabelContainer: {
-    marginVertical: hp * 0.01,
-  },
-  inputLabelTextStyle: {
-    fontWeight: "500",
-    fontSize: fs * 16,
-  },
-
-  inputBox: {
-    height: hp * 0.065,
-    backgroundColor: "red",
-    borderRadius: sp * 3,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-start",
-    gap: wp * 0.04,
-    paddingHorizontal: wp * 0.04,
-  },
-});

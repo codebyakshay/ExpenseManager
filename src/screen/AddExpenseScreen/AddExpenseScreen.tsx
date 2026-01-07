@@ -1,5 +1,5 @@
 import { StyleSheet, useColorScheme, View } from "react-native";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import MainScreen from "../../component/MainScreen/MainScreen";
 import ReceiptPreviewCard from "../../component/NewExpenseScreenComponents/ReceiptPreviewCard/ReceiptPreviewCard";
 import AmountInputCard from "../../component/NewExpenseScreenComponents/AmountInputCard/AmountInputCard";
@@ -8,44 +8,62 @@ import DateTimeRow from "../../component/NewExpenseScreenComponents/DateTimeRow/
 import CategorySelector from "../../component/NewExpenseScreenComponents/CategorySelector/CategorySelector";
 import NotesInput from "../../component/NewExpenseScreenComponents/NotesInput/NotesInput";
 import Button from "../../component/Button/Button";
-import {
-  createCategory,
-  deleteAllCategory,
-  getCategories,
-} from "../../storage/categoryRepo";
+import { createCategory, getCategories } from "../../storage/categoryRepo";
 import { CategoryDataType } from "../../types/categoryDataType";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { color } from "../../constant/COLOR";
-import { hp, wp } from "../../constant/RESPONSIVE";
-import { categoryData as cd } from "../../MockData/CATEGORY";
+import { hp } from "../../constant/RESPONSIVE";
+import { ImageObject } from "@dariyd/react-native-document-scanner";
+import { TransactionPayloadType } from "../../types/transactionDataType";
+import { getExpenses } from "../../storage/expenseRepo";
+import { useAddTransaction } from "../../hook/useAddTransaction";
+import { useCategories } from "../../MockData/useCategories";
 
-export default function AddExpenseScreen() {
+export default function AddExpenseScreen({ navigation }: never) {
   const isDark = useColorScheme() === "dark";
+
+  // field local data
+  const [imageData, setImageData] = useState<ImageObject | null>(null);
   const [amountSpent, setAmountSpent] = useState<string | null>("");
   const [vendorName, setVendorName] = useState<string | null>("");
-
-  const [date, setDate] = useState<Date>(new Date());
-  const [time, setTime] = useState("");
-
+  const [transactionDateTime, setTransactionDateTime] = useState<Date>(
+    new Date(),
+  );
   const [selectedCategory, setSelectedCategory] = useState<
     number | undefined
   >();
-  const [categoryData, setCategoryData] = useState<CategoryDataType[]>([]);
   const [note, setNote] = useState<string | undefined>("");
 
-  async function getCategoryData() {
-    try {
-      const result = await getCategories();
-      if (result.length > 0) return setCategoryData(result);
-    } catch (error) {
-      console.error(error);
-    }
-  }
+  // fetched data
+  // const [categoryData, setCategoryData] = useState<CategoryDataType[]>([]);
 
-  console.log("date and time", date, time);
-  useEffect(() => {
-    getCategoryData();
+  // custom hooks
+  const clearForm = useCallback(() => {
+    setImageData(null);
+    setAmountSpent("");
+    setVendorName("");
+    setTransactionDateTime(new Date());
+    setSelectedCategory(undefined);
+    setNote("");
   }, []);
+  const { submit, isSubmitting } = useAddTransaction({
+    imageData,
+    amountSpent,
+    vendorName,
+    transactionDateTime,
+    selectedCategory,
+    note,
+    clearForm,
+  });
+  const { categories: categoryData, loading: isCategoryLoading } =
+    useCategories();
+
+  // visaul disableing
+  const isFormValid =
+    amountSpent &&
+    Number(amountSpent) > 0 &&
+    vendorName &&
+    selectedCategory !== undefined;
 
   return (
     <>
@@ -62,7 +80,10 @@ export default function AddExpenseScreen() {
         keyboardDismissMode="interactive"
       >
         <MainScreen>
-          <ReceiptPreviewCard />
+          <ReceiptPreviewCard
+            imageData={imageData}
+            setImageData={setImageData}
+          />
 
           <AmountInputCard
             label={"Amount"}
@@ -79,13 +100,12 @@ export default function AddExpenseScreen() {
           />
 
           <DateTimeRow
-            date={date}
-            setDate={setDate}
-            time={time}
-            setTime={setTime}
+            transactionDateTime={transactionDateTime}
+            setTransactionDateTime={setTransactionDateTime}
           />
 
           <CategorySelector
+            isCategoryLoading={isCategoryLoading}
             categoryData={categoryData}
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
@@ -104,12 +124,18 @@ export default function AddExpenseScreen() {
               <Button
                 title="clear"
                 isPrimary={false}
-                onPress={getCategoryData}
+                onPress={() => clearForm()}
               />
             </View>
 
             <View style={{ width: "48%" }}>
-              <Button title="submit" isPrimary />
+              <Button
+                title="submit"
+                isPrimary
+                onPress={submit}
+                isLoading={isSubmitting}
+                isDisabled={!isFormValid || isSubmitting}
+              />
             </View>
           </View>
         </MainScreen>

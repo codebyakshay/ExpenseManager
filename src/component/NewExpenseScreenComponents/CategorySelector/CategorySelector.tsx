@@ -19,6 +19,7 @@ interface CategorySelectorType {
   setSelectedCategory: Dispatch<SetStateAction<number | undefined>>;
   label: string;
   categoryData: CategoryDataType[];
+  isCategoryLoading: boolean;
 }
 
 export default function CategorySelector({
@@ -26,57 +27,78 @@ export default function CategorySelector({
   setSelectedCategory,
   label,
   categoryData,
+  isCategoryLoading,
 }: CategorySelectorType) {
   const isDark = useColorScheme() === "dark";
 
-  if (categoryData.length > 0) {
+  if (isCategoryLoading) {
     return (
-      <>
-        <View style={styles.pickerBtnContainer}>
-          <View style={styles.inputLabelContainer}>
-            <Text
-              style={[
-                styles.inputLabelTextStyle,
-                {
-                  color: isDark
-                    ? color.dark.PrimaryText
-                    : color.light.PrimaryText,
-                },
-              ]}
-            >
-              {label}
-            </Text>
-          </View>
-
-          <View>
-            <FlatList
-              horizontal
-              data={categoryData || {}}
-              keyExtractor={(item) => item.id.toString()}
-              renderItem={({ item }) => (
-                <CategoryChip
-                  id={item.id}
-                  categoryIcon={item.category_icon_name as CategoryIconName}
-                  categoryIconColor={item.category_color}
-                  categoryName={item.category_name}
-                  selectedCategory={selectedCategory}
-                  setSelectedCategory={setSelectedCategory}
-                />
-              )}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{
-                gap: 10,
-              }}
-            />
-          </View>
-        </View>
-      </>
+      <View style={styles.pickerBtnContainer}>
+        <ActivityIndicator
+          color={isDark ? color.dark.PrimaryText : color.light.PrimaryText}
+        />
+      </View>
     );
-  } else {
-    // return <ActivityIndicator />;
-    return <></>;
   }
-  //
+
+  if (!categoryData || categoryData.length === 0) {
+    return (
+      <View style={styles.pickerBtnContainer}>
+        <Text
+          style={{
+            color: isDark
+              ? color.dark.SecondaryText
+              : color.light.SecondaryText,
+          }}
+        >
+          No categories available
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <View style={styles.pickerBtnContainer}>
+        <View style={styles.inputLabelContainer}>
+          <Text
+            style={[
+              styles.inputLabelTextStyle,
+              {
+                color: isDark
+                  ? color.dark.PrimaryText
+                  : color.light.PrimaryText,
+              },
+            ]}
+          >
+            {label}
+          </Text>
+        </View>
+
+        <View>
+          <FlatList
+            horizontal
+            data={categoryData}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={({ item }) => (
+              <CategoryChip
+                id={item.id}
+                categoryIcon={item.category_icon_name as CategoryIconName}
+                categoryIconColor={item.category_color}
+                categoryName={item.category_name}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={setSelectedCategory}
+              />
+            )}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{
+              gap: 10,
+            }}
+          />
+        </View>
+      </View>
+    </>
+  );
 }
 
 const styles = StyleSheet.create({

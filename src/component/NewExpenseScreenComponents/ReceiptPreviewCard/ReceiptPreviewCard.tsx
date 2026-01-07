@@ -6,21 +6,39 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-import React from "react";
+import React, { Dispatch, SetStateAction, useState } from "react";
 import { fs, hp, sp, wp } from "../../../constant/RESPONSIVE";
 import { color } from "../../../constant/COLOR";
 import { Aperture, Crop, Dot } from "lucide-react-native";
+import {
+  ImageObject,
+  launchScanner,
+} from "@dariyd/react-native-document-scanner";
+import { styles } from "./styles";
 
 type TextExtractStatus = "pending" | "complete";
 
-export default function ReceiptPreviewCard() {
+interface ReceiptPreviewCardType {
+  imageData: ImageObject | null;
+  setImageData: Dispatch<SetStateAction<ImageObject | null>>;
+}
+
+export default function ReceiptPreviewCard({
+  imageData,
+  setImageData,
+}: ReceiptPreviewCardType) {
   const isDark = useColorScheme() === "dark";
 
-  const textExtractStatus: TextExtractStatus = "pending";
+  async function launchDocScanner() {
+    const result = await launchScanner({
+      quality: 0.8,
+      includeBase64: false,
+      maxNumDocuments: 1,
+    } as any);
+    setImageData(result?.images?.[0] ?? null);
+  }
 
-  const uri = "";
-  // const uri =
-  //   "https://media.istockphoto.com/id/814423752/photo/eye-of-model-with-colorful-art-make-up-close-up.jpg?s=612x612&w=0&k=20&c=l15OdMWjgCKycMMShP8UK94ELVlEGvt7GmB_esHWPYE=";
+  const textExtractStatus: TextExtractStatus = "complete";
 
   function getStatusColor(isDark: boolean, status: TextExtractStatus) {
     if (isDark) {
@@ -37,11 +55,11 @@ export default function ReceiptPreviewCard() {
   return (
     <View style={styles.receiptPreviewCardContainer}>
       <View style={styles.receiptImageContaienr}>
-        {uri && (
+        {imageData?.uri && (
           <Image
             style={styles.receiptImageStyle}
             source={{
-              uri: uri,
+              uri: imageData?.uri,
             }}
             resizeMode="cover"
           />
@@ -57,7 +75,7 @@ export default function ReceiptPreviewCard() {
             width: "100%",
           }}
         >
-          {uri && (
+          {imageData?.uri && (
             <View
               style={{
                 flexDirection: "row",
@@ -79,13 +97,16 @@ export default function ReceiptPreviewCard() {
                 }}
               >
                 Data{" "}
-                {textExtractStatus == "pending" ? "Extracting" : "Extracted"}
+                {textExtractStatus === "pending" ? "Extracting" : "Extracted"}
               </Text>
             </View>
           )}
 
-          <TouchableOpacity style={styles.takeReceiptBtnContainer}>
-            {uri ? (
+          <TouchableOpacity
+            style={styles.takeReceiptBtnContainer}
+            onPress={() => launchDocScanner()}
+          >
+            {imageData?.uri ? (
               <Crop
                 size={sp * 6}
                 color={
@@ -109,7 +130,7 @@ export default function ReceiptPreviewCard() {
                 fontWeight: "600",
               }}
             >
-              {uri ? "Retake" : "Capture receipt"}
+              {imageData?.uri ? "Retake" : "Capture receipt"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -117,54 +138,3 @@ export default function ReceiptPreviewCard() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  receiptPreviewCardContainer: {
-    width: "100%",
-    height: hp * 0.22,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: sp * 3,
-    zIndex: -99,
-    marginBottom: wp * 0.02,
-  },
-
-  receiptImageContaienr: {
-    width: "100%",
-    height: hp * 0.22,
-    // backgroundColor: "#00000045",
-    borderRadius: sp * 3,
-    zIndex: -99,
-  },
-
-  receiptImageStyle: {
-    borderRadius: sp * 3,
-    width: "100%",
-    height: "100%",
-  },
-
-  overlayContainer: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#00000023",
-    width: "100%",
-    height: hp * 0.22,
-    zIndex: 99,
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    borderRadius: sp * 3,
-
-    padding: hp * 0.01,
-  },
-
-  takeReceiptBtnContainer: {
-    paddingHorizontal: wp * 0.03,
-    paddingVertical: hp * 0.01,
-    backgroundColor: "#00000060",
-    flexDirection: "row",
-    justifyContent: "space-evenly",
-    alignItems: "center",
-    borderRadius: 99,
-    gap: 5,
-  },
-});

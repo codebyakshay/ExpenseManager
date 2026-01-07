@@ -3,6 +3,9 @@ import { openDatabase } from "./database";
 export async function initDatabase() {
   const db = await openDatabase();
 
+  // Always enable FK constraints
+  await db.executeSql(`PRAGMA foreign_keys = ON;`);
+
   // Categories table
   await db.executeSql(`
     CREATE TABLE IF NOT EXISTS categories (
@@ -18,12 +21,25 @@ export async function initDatabase() {
   await db.executeSql(`
     CREATE TABLE IF NOT EXISTS expenses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
+      vendor_name TEXT NOT NULL,
       amount REAL NOT NULL,
-      category_id INTEGER,
+      image_uri TEXT,
+      note TEXT,
+      category_id INTEGER NOT NULL,
+      transaction_timestamp INTEGER NOT NULL,
       created_at INTEGER NOT NULL,
       FOREIGN KEY (category_id) REFERENCES categories(id)
     );
+  `);
+
+  await db.executeSql(`
+    CREATE INDEX IF NOT EXISTS idx_expenses_transaction_time
+    ON expenses(transaction_timestamp);
+  `);
+
+  await db.executeSql(`
+    CREATE INDEX IF NOT EXISTS idx_expenses_category
+    ON expenses(category_id);
   `);
 
   return db;
