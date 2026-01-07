@@ -1,10 +1,4 @@
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, useColorScheme, View } from "react-native";
 import React, { useState } from "react";
 import MainScreen from "../../component/MainScreen/MainScreen";
 import MonthSelector from "../../component/AnalyticScreenComponents/MonthSelector";
@@ -13,7 +7,6 @@ import { hp, wp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
 import BreakdownSectionChart from "../../component/AnalyticScreenComponents/BreakdownSectionChart";
 import { MonthNumber } from "../../types/MonthNumberType";
-import { getMonthNameFromNumber } from "../../util/date";
 
 export type TimeRange = "daily" | "weekly";
 

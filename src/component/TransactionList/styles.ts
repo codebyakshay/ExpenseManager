@@ -30,6 +30,9 @@ export const styles = StyleSheet.create({
     width: wp * 0.11,
     height: wp * 0.11,
     borderRadius: sp * 4,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
   },
 
   TransactionDetailContainer: {

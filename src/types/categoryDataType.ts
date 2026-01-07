@@ -1,6 +1,6 @@
 export type CategoryDataType = {
   created_at?: number | undefined;
-  id: number;
+  id?: number;
 
   category_name: string;
   category_icon_name: string;

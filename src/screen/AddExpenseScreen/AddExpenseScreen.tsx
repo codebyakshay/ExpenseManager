@@ -14,12 +14,13 @@ import DateTimeRow from "../../component/NewExpenseScreenComponents/DateTimeRow/
 import CategorySelector from "../../component/NewExpenseScreenComponents/CategorySelector/CategorySelector";
 import NotesInput from "../../component/NewExpenseScreenComponents/NotesInput/NotesInput";
 import Button from "../../component/Button/Button";
+import { img } from "../../MockData/ImageData";
 
 export default function AddExpenseScreen({ navigation }: never) {
   const isDark = useColorScheme() === "dark";
 
   // field local data
-  const [imageData, setImageData] = useState<ImageObject | null>(null);
+  const [imageData, setImageData] = useState<ImageObject | null>(img);
   const [amountSpent, setAmountSpent] = useState<string | null>("");
   const [vendorName, setVendorName] = useState<string | null>("");
   const [transactionDateTime, setTransactionDateTime] = useState<Date>(
@@ -42,6 +43,7 @@ export default function AddExpenseScreen({ navigation }: never) {
     setSelectedCategory(undefined);
     setNote("");
   }, []);
+
   const { submit, isSubmitting } = useAddTransaction({
     imageData,
     amountSpent,
