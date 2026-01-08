@@ -1,26 +1,30 @@
 import { StyleSheet, Text, useColorScheme, View } from "react-native";
 import React, { ReactNode } from "react";
 import ProgressBarForCategoryItem from "./ProgressBarForCategoryItem";
-import { fs, wp } from "../../constant/RESPONSIVE";
+import { fs, hp, wp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
 import { hexToRgbaFromPercent } from "../../util/color";
+import { CATEGORY_ICONS, CategoryIconName } from "../../constant/CATEGORYICONS";
 
 interface ExpenseCategoryItemType {
-  Icon: ReactNode;
+  IconName: CategoryIconName; // ✅ NOT string
   categoryName: string;
   totalTransactionCount: number;
   totalAmount: number;
   IconColor: string;
+  percentage: number;
 }
 
 export default function ExpenseCategoryItem({
-  Icon,
+  IconName,
   categoryName,
   totalTransactionCount,
   totalAmount,
   IconColor,
+  percentage,
 }: ExpenseCategoryItemType) {
   const isDark = useColorScheme() === "dark";
+  const Icon = CATEGORY_ICONS[IconName];
 
   const getPrimaryTextColor = (isDark: boolean): string => {
     return isDark ? color.dark.PrimaryText : color.light.PrimaryText;
@@ -34,13 +38,13 @@ export default function ExpenseCategoryItem({
           <View
             style={[
               styles.iconContainer,
-              { backgroundColor: hexToRgbaFromPercent(IconColor, 20) },
+              { backgroundColor: hexToRgbaFromPercent(IconColor, 15) },
             ]}
           >
-            {Icon}
+            <Icon color={hexToRgbaFromPercent(IconColor, 100)} size={fs * 15} />
           </View>
 
-          <View>
+          <View style={{ gap: 5 }}>
             {/* // CAtegory name // */}
             <Text
               style={[
@@ -67,7 +71,7 @@ export default function ExpenseCategoryItem({
           </View>
         </View>
 
-        <View style={{ alignItems: "flex-end" }}>
+        <View style={{ alignItems: "flex-end", gap: 5 }}>
           {/* // total amount of the transation // */}
           <Text
             style={[
@@ -89,7 +93,7 @@ export default function ExpenseCategoryItem({
               },
             ]}
           >
-            80%
+            {percentage}%
           </Text>
         </View>
       </View>
@@ -99,7 +103,10 @@ export default function ExpenseCategoryItem({
           width: "100%",
         }}
       >
-        <ProgressBarForCategoryItem />
+        <ProgressBarForCategoryItem
+          percentage={percentage}
+          progressColor={IconColor}
+        />
       </View>
     </>
   );
@@ -110,6 +117,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingVertical: hp * 0.005,
+    paddingHorizontal: wp * 0.02,
   },
 
   iconContainer: {

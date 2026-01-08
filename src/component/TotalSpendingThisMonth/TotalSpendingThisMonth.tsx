@@ -5,49 +5,42 @@ import { TrendingDown, TrendingUp } from "lucide-react-native";
 import { styles } from "./styles";
 
 interface TotalSpendingThisMonthType {
-  monthName?: string;
-  amountThisMonth?: number;
-  previusMonthAmount?: number;
+  monthName: string;
+  amountThisMonth: number;
+  previusMonthAmount: number;
 }
 
 export default function TotalSpendingThisMonth({
-  monthName = "October",
-  amountThisMonth = 1800,
-  previusMonthAmount = 2000,
+  monthName,
+  amountThisMonth,
+  previusMonthAmount,
 }: TotalSpendingThisMonthType) {
   const isDark = useColorScheme() === "dark";
 
-  const { spendingInPercentage, analyticTextColor, analyticChipBgColor } =
-    analyticBgAndTextColor(previusMonthAmount, amountThisMonth);
+  const analytics = analyticBgAndTextColor(previusMonthAmount, amountThisMonth);
 
   function analyticBgAndTextColor(previous: number, current: number) {
-    let analyticTextColor = "";
-    let analyticChipBgColor = "";
-    let spendingInPercentage = 0;
-
-    if (previous === 0) {
-      return {
-        spendingInPercentage: 0,
-        analyticTextColor: "",
-        analyticChipBgColor: "",
-      };
+    if (previous <= 0) {
+      return null;
     }
 
-    spendingInPercentage = ((current - previous) / previous) * 100;
+    const percentageChange = ((current - previous) / previous) * 100;
 
-    if (spendingInPercentage > 1.5) {
-      analyticTextColor = "#dc2626"; // red
+    let analyticTextColor = "";
+    let analyticChipBgColor = "";
+
+    if (percentageChange > 0) {
+      // Increased spending → red
+      analyticTextColor = "#dc2626";
       analyticChipBgColor = "#fee2e2";
-    } else if (spendingInPercentage < -1.5) {
-      analyticTextColor = "#16a34a"; // green
+    } else if (percentageChange < 0) {
+      // Decreased spending → green
+      analyticTextColor = "#16a34a";
       analyticChipBgColor = "#dcfce7";
-    } else if (spendingInPercentage !== 0) {
-      analyticTextColor = "#ca8a04"; // yellow
-      analyticChipBgColor = "#fef9c3";
     }
 
     return {
-      spendingInPercentage: Number(spendingInPercentage.toFixed(1)),
+      percentageChange: Number(percentageChange.toFixed(1)),
       analyticTextColor,
       analyticChipBgColor,
     };
@@ -80,32 +73,38 @@ export default function TotalSpendingThisMonth({
         </Text>
       </View>
 
-      {previusMonthAmount > 0 && (
+      {analytics && amountThisMonth > 0 ? (
         <View
           style={[
             styles.analyticsChip,
-            { backgroundColor: analyticChipBgColor },
+            { backgroundColor: analytics.analyticChipBgColor },
           ]}
         >
           <View>
-            {spendingInPercentage > 0 ? (
-              <TrendingUp color={analyticTextColor} size={fs * 14} />
-            ) : spendingInPercentage < 0 ? (
-              <TrendingDown color={analyticTextColor} size={fs * 14} />
-            ) : null}
+            {analytics.percentageChange >= 0 ? (
+              <TrendingUp color={analytics.analyticTextColor} size={fs * 14} />
+            ) : (
+              <TrendingDown
+                color={analytics.analyticTextColor}
+                size={fs * 14}
+              />
+            )}
           </View>
 
           <Text
             style={[
               styles.analyticsChipTextStyle,
               {
-                color: analyticTextColor,
+                color: analytics.analyticTextColor,
               },
             ]}
           >
-            {spendingInPercentage}% vs last month
+            {analytics.percentageChange > 0 ? " +" : " "}
+            {analytics.percentageChange}% vs last month
           </Text>
         </View>
+      ) : (
+        <View style={[styles.analyticsChip]}></View>
       )}
     </View>
   );

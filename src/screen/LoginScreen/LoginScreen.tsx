@@ -1,7 +1,7 @@
 // src/Screen/LoginScreen/LoginScreen.tsx
-import { StyleSheet, useColorScheme, View, Text } from "react-native";
+import { useColorScheme, View, Text } from "react-native";
 import { color } from "../../constant/COLOR";
-import { fs, hp, sp, wp } from "../../constant/RESPONSIVE";
+import { fs } from "../../constant/RESPONSIVE";
 import {
   FingerprintPattern,
   ScanFace,
@@ -9,14 +9,12 @@ import {
 } from "lucide-react-native";
 import { isIos } from "../../constant/PLATEFORM";
 import Button from "../../component/Button/Button";
-import RippleAnimationBiomatrics from "../../component/RippleAnimationBiomatrics/RippleAnimationBiomatrics";
-
+import { styles } from "./styles";
 import { useSecureKey } from "../../hook/useSecureKey";
 import { useAuth } from "../../auth/AuthContext";
+
 import MainScreen from "../../component/MainScreen/MainScreen";
-import { createCategory } from "../../storage/categoryRepo";
-import { categoryData } from "../../MockData/CATEGORY";
-import { CategoryDataType } from "../../types/categoryDataType";
+import RippleAnimationBiomatrics from "../../component/RippleAnimationBiomatrics/RippleAnimationBiomatrics";
 
 export default function LoginScreen() {
   const isDark = useColorScheme() === "dark";
@@ -25,10 +23,7 @@ export default function LoginScreen() {
 
   async function handleUnlock() {
     // const key = await unlockKey();
-
     const key = "jdwbajdbkjawdhkuahbdkj";
-
-    // console.log("key", key);
 
     if (typeof key === "string" && key.length > 0) {
       unlockWithKey(key);
@@ -111,47 +106,3 @@ export default function LoginScreen() {
     </MainScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-
-  topContainer: {
-    // icon and description
-    flex: 1,
-    justifyContent: "flex-end",
-    alignItems: "center",
-  },
-
-  logoContainer: {
-    padding: sp * 6,
-    borderRadius: sp * 3,
-
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  descriptiveTextContainer: {
-    marginTop: hp * 0.03,
-  },
-
-  textStyle: {
-    fontSize: fs * 24,
-    fontWeight: "600",
-  },
-
-  middleContainer: {
-    // icon and animated biomatric logo and btn icons
-    flex: 1,
-    alignItems: "center",
-  },
-
-  btnContainer: {
-    width: "100%",
-  },
-
-  bottomContainer: {
-    // TOS
-    flex: 0.5,
-  },
-});

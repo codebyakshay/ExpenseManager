@@ -17,7 +17,6 @@ export async function initDatabase() {
     );
   `);
 
-  // Expenses table
   await db.executeSql(`
     CREATE TABLE IF NOT EXISTS expenses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -28,6 +27,7 @@ export async function initDatabase() {
       category_id INTEGER NOT NULL,
       transaction_timestamp INTEGER NOT NULL,
       created_at INTEGER NOT NULL,
+      sync_status TEXT NOT NULL DEFAULT 'pending',
       FOREIGN KEY (category_id) REFERENCES categories(id)
     );
   `);

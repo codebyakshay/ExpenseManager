@@ -1,15 +1,13 @@
 import { Text, useColorScheme, View } from "react-native";
 import { styles } from "./styles";
 import { color } from "../../constant/COLOR";
-import { CircleCheck, Clock, TriangleAlert } from "lucide-react-native";
-import { fs } from "../../constant/RESPONSIVE";
-import { capitalize } from "../../util/string";
 import { TransactionWithCategory } from "../../types/transactionDataType";
-import { formatTransactionDate } from "../../util/date";
 import { formatTimeFromTimestamp } from "../../util/formatTime";
 import { hexToRgbaFromPercent } from "../../util/color";
 import { CATEGORY_ICONS } from "../../constant/CATEGORYICONS";
-import { CategoryDataType } from "../../types/categoryDataType";
+import { CircleCheck, Clock, TriangleAlert } from "lucide-react-native";
+import { fs } from "../../constant/RESPONSIVE";
+import { capitalize } from "../../util/string";
 
 type SyncStatus = "synced" | "pending" | "failed";
 
@@ -23,51 +21,44 @@ export default function TransactionItem({
   category_color,
   category_icon_name,
   transaction_timestamp,
+  sync_status,
 }: TransactionWithCategory) {
   const isDark = useColorScheme() === "dark";
 
   const Icon = CATEGORY_ICONS[category_icon_name];
 
-  // const statusColor = getTransactionStatusColor(transactionSyncStatus, isDark);
+  const statusColor = getTransactionStatusColor(sync_status, isDark);
 
-  // function getTransactionStatusIcon(
-  //   status: "pending" | "failed" | "synced",
-  //   color: string,
-  // ) {
-  //   const iconMap = {
-  //     pending: <Clock size={fs * 16} strokeWidth={2} color={statusColor} />,
-  //     failed: (
-  //       <TriangleAlert size={fs * 16} strokeWidth={2} color={statusColor} />
-  //     ),
-  //     synced: (
-  //       <CircleCheck size={fs * 16} strokeWidth={2} color={statusColor} />
-  //     ),
-  //   };
+  function getTransactionStatusIcon(status: SyncStatus, iconColor: string) {
+    const iconMap = {
+      pending: <Clock size={fs * 12} strokeWidth={2} color={iconColor} />,
+      failed: (
+        <TriangleAlert size={fs * 12} strokeWidth={2} color={iconColor} />
+      ),
+      synced: <CircleCheck size={fs * 12} strokeWidth={2} color={iconColor} />,
+    };
 
-  //   return iconMap[status];
-  // }
+    return iconMap[status];
+  }
 
-  // function getTransactionStatusColor(
-  //   status: "pending" | "failed" | "synced",
-  //   isDark: boolean,
-  // ) {
-  //   const colorMap = {
-  //     pending: {
-  //       dark: color.dark.Warning,
-  //       light: color.light.Warning,
-  //     },
-  //     failed: {
-  //       dark: color.dark.Error,
-  //       light: color.light.Error,
-  //     },
-  //     synced: {
-  //       dark: color.dark.SuccessSynced,
-  //       light: color.light.SuccessSynced,
-  //     },
-  //   };
+  function getTransactionStatusColor(status: SyncStatus, isDark: boolean) {
+    const colorMap = {
+      pending: {
+        dark: color.dark.Warning,
+        light: color.light.Warning,
+      },
+      failed: {
+        dark: color.dark.Error,
+        light: color.light.Error,
+      },
+      synced: {
+        dark: color.dark.SuccessSynced,
+        light: color.light.SuccessSynced,
+      },
+    };
 
-  //   return colorMap[status][isDark ? "dark" : "light"];
-  // }
+    return colorMap[status][isDark ? "dark" : "light"];
+  }
 
   const primaryTextColor = isDark
     ? color.dark.PrimaryText
@@ -126,12 +117,12 @@ export default function TransactionItem({
             ${amount}
           </Text>
         </View>
-        {/* <View style={styles.statusContainer}>
+        <View style={styles.statusContainer}>
           <Text style={[styles.statusTextStyle, { color: statusColor }]}>
-            {capitalize(transactionSyncStatus)}
+            {capitalize(sync_status)}
           </Text>
-          {getTransactionStatusIcon(transactionSyncStatus, secondaryTextColor)}
-        </View> */}
+          {getTransactionStatusIcon(sync_status, statusColor)}
+        </View>
       </View>
     </View>
   );

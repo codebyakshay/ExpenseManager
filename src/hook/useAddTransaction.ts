@@ -29,17 +29,33 @@ export function useAddTransaction({
 
     const parsedAmount = Number(amountSpent);
 
-    // ✅ Validation
-    if (!imageData) return;
-    if (!amountSpent || amountSpent.trim() === "") return;
-    if (isNaN(parsedAmount) || parsedAmount <= 0) return;
-    if (!vendorName || vendorName.trim() === "") return;
+    if (!imageData) {
+      console.warn("Missing imageData");
+      return;
+    }
+    if (!amountSpent || amountSpent.trim() === "") {
+      console.warn("Missing amountSpent");
+      return;
+    }
+    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+      console.warn("Invalid parsedAmount", parsedAmount);
+      return;
+    }
+    if (!vendorName || vendorName.trim() === "") {
+      console.warn("Missing vendorName");
+      return;
+    }
     if (
       !(transactionDateTime instanceof Date) ||
       isNaN(transactionDateTime.getTime())
-    )
+    ) {
+      console.warn("Invalid transactionDateTime", transactionDateTime);
       return;
-    if (selectedCategory === undefined) return;
+    }
+    if (selectedCategory === undefined) {
+      console.warn("Missing selectedCategory");
+      return;
+    }
 
     setIsSubmitting(true);
 

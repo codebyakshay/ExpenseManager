@@ -53,6 +53,7 @@ export default function AddExpenseScreen({ navigation }: never) {
     note,
     clearForm,
   });
+
   const { categories: categoryData, loading: isCategoryLoading } =
     useCategories();
 

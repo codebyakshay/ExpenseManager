@@ -1,27 +1,22 @@
 import { StyleSheet, Text, View } from "react-native";
 import React from "react";
 import ExpenseCategoryItem from "./ExpenseCategoryItem";
-import { Utensils } from "lucide-react-native";
 import { hp, sp } from "../../constant/RESPONSIVE";
 
-export default function ExpenseCategoryItemsList() {
+export default function ExpenseCategoryItemsList({ topCategories }: any) {
   return (
     <View style={{ gap: 10, marginVertical: hp * 0.005 }}>
-      <ExpenseCategoryItem
-        Icon={<Utensils color={"#00d5ffff"} size={sp * 6} />}
-        IconColor={"#00d5ffff"}
-        categoryName="Groceries"
-        totalAmount={980}
-        totalTransactionCount={24}
-      />
-
-      <ExpenseCategoryItem
-        Icon={<Utensils color={"#ff0000ff"} size={sp * 6} />}
-        IconColor={"#ff0000ff"}
-        categoryName="Groceries"
-        totalAmount={980}
-        totalTransactionCount={24}
-      />
+      {topCategories?.map((item: any, index: number) => (
+        <ExpenseCategoryItem
+          key={item.category_id + index}
+          IconName={item?.category_icon_name}
+          IconColor={item?.category_color}
+          categoryName={item?.category_name}
+          totalAmount={item?.total_amount}
+          totalTransactionCount={item?.transaction_count}
+          percentage={item?.percentage}
+        />
+      ))}
     </View>
   );
 }

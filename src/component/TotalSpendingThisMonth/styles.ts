@@ -20,9 +20,9 @@ export const styles = StyleSheet.create({
   },
 
   analyticsChip: {
+    height: hp * 0.03,
     flexDirection: "row",
     paddingHorizontal: wp * 0.02,
-    paddingVertical: hp * 0.005,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 99,

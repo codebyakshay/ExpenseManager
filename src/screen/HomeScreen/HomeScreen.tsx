@@ -13,11 +13,10 @@ import TransactionList from "../../component/TransactionList/TransactionList";
 export default function HomeScreen() {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const { data: transactions, loading } = useMonthlyTransactions(selectedMonth);
-  const {
-    currentMonthTotal,
-    previousMonthTotal,
-    loading: analyticsLoading,
-  } = useMonthlySpending(selectedMonth);
+
+  const { currentMonthTotal, previousMonthTotal } =
+    useMonthlySpending(selectedMonth);
+
   const selectedMonthName = MONTH[selectedMonth - 1]?.monthName ?? "";
 
   return (

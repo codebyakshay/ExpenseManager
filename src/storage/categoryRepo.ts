@@ -58,7 +58,8 @@ export async function getExpensesByMonthOnly(month: number) {
       e.note,
       e.transaction_timestamp,
       e.created_at,
-      c.id as category_id,
+      e.sync_status,
+      c.id AS category_id,
       c.category_name,
       c.category_icon_name,
       c.category_color
@@ -78,24 +79,9 @@ export async function getExpensesByMonthOnly(month: number) {
   return rows;
 }
 
-export async function getCategoryById(categoryId: number) {
+export async function deleteAllCategories() {
   const db = await openDatabase();
+  const [result] = await db.executeSql(`DELETE FROM categories;`);
 
-  const [result] = await db.executeSql(
-    `SELECT * FROM categories WHERE id = ?`,
-    [categoryId],
-  );
-
-  if (result.rows.length === 0) {
-    return null;
-  }
-
-  return result.rows.item(0);
-}
-
-export async function deleteAllCategory() {
-  //
-
-  const db = await openDatabase();
-  db.executeSql(`DROP TABLE IF EXISTS categories`);
+  console.log(result);
 }

@@ -73,5 +73,7 @@ export const styles = StyleSheet.create({
     gap: sp * 1,
   },
 
-  statusTextStyle: {},
+  statusTextStyle: {
+    fontSize: fs * 12,
+  },
 });

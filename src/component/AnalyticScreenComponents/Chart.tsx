@@ -1,17 +1,17 @@
 import { StyleSheet, Text, useColorScheme, View } from "react-native";
-import React from "react";
+import { useMemo } from "react";
 import { PieChart } from "react-native-gifted-charts";
 import { fs, hp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
+import { mapCategoryAnalyticsToPieData } from "../../util/chartMappers";
 
-export default function Chart() {
+export default function Chart({ chartData }: any) {
   const isDark = useColorScheme() === "dark";
-
-  const pieData = [
-    { value: 54, color: "#177AD5", text: "54%" },
-    { value: 40, color: "#79D2DE", text: "30%" },
-    { value: 20, color: "#ED6665", text: "26%" },
-  ];
+  const pieData = useMemo(
+    () => mapCategoryAnalyticsToPieData(chartData),
+    [chartData],
+  );
+  const topCategory = pieData[0];
 
   return (
     <>
@@ -20,7 +20,7 @@ export default function Chart() {
           <Text style={[styles.textBwDonutsTextStyle, { fontWeight: "300" }]}>
             Top
           </Text>
-          <Text style={styles.textBwDonutsTextStyle}>Groceries</Text>
+          <Text style={styles.textBwDonutsTextStyle}>{topCategory?.text}</Text>
 
           <Text
             style={[
@@ -32,7 +32,7 @@ export default function Chart() {
               },
             ]}
           >
-            40%
+            {topCategory?.value}%
           </Text>
         </View>
 
@@ -40,6 +40,7 @@ export default function Chart() {
           // isThreeD
           donut
           innerRadius={60}
+          isAnimated
           // showText
           textColor="black"
           radius={120}

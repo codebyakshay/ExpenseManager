@@ -19,9 +19,10 @@ export async function addExpense(payload: TransactionPayloadType) {
       note,
       category_id,
       transaction_timestamp,
-      created_at
+      created_at,
+      sync_status
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?);
     `,
     [
       payload.vendorName,
@@ -30,8 +31,25 @@ export async function addExpense(payload: TransactionPayloadType) {
       payload.note ?? null,
       payload.category_id,
       payload.transaction_timestamp,
-      Date.now(), // created_at (record creation time)
+      Date.now(),
+      "pending",
     ],
+  );
+}
+
+export async function updateExpenseSyncStatus(
+  expenseId: number,
+  syncStatus: "pending" | "synced" | "failed",
+) {
+  const db = await openDatabase();
+
+  await db.executeSql(
+    `
+    UPDATE expenses
+    SET sync_status = ?
+    WHERE id = ?;
+    `,
+    [syncStatus, expenseId],
   );
 }
 
@@ -44,23 +62,24 @@ export async function getExpenses(
 
   const [result] = await db.executeSql(
     `
-    SELECT
-      e.id,
-      e.vendor_name,
-      e.amount,
-      e.image_uri,
-      e.note,
-      e.transaction_timestamp,
-      e.created_at,
-      c.id AS category_id,
-      c.category_name,
-      c.category_icon_name,
-      c.category_color
-    FROM expenses e
-    JOIN categories c ON e.category_id = c.id
-    ORDER BY e.transaction_timestamp DESC
-    LIMIT ? OFFSET ?;
-    `,
+  SELECT
+    e.id,
+    e.vendor_name,
+    e.amount,
+    e.image_uri,
+    e.note,
+    e.transaction_timestamp,
+    e.created_at,
+    e.sync_status,
+    c.id AS category_id,
+    c.category_name,
+    c.category_icon_name,
+    c.category_color
+  FROM expenses e
+  JOIN categories c ON e.category_id = c.id
+  ORDER BY e.transaction_timestamp DESC
+  LIMIT ? OFFSET ?;
+  `,
     [pageSize, offset],
   );
 
@@ -82,6 +101,3 @@ export async function resetExpenses(): Promise<void> {
   // Reset AUTOINCREMENT counter
   await db.executeSql("DELETE FROM sqlite_sequence WHERE name = 'expenses';");
 }
-
-export async function updateExpense() {}
-export async function deleteExpenseById(id: number) {}

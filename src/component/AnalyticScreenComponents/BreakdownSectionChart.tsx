@@ -1,7 +1,6 @@
 import {
   StyleSheet,
   Text,
-  Touchable,
   TouchableOpacity,
   useColorScheme,
   View,
@@ -9,11 +8,14 @@ import {
 import React from "react";
 import { fs, hp, sp, wp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
-import { PieChart } from "react-native-gifted-charts";
-import Chart from "./Chart";
-import ExpenseCategoryItemsList from "./ExpenseCategoryItemsList";
 
-export default function BreakdownSectionChart() {
+import ExpenseCategoryItemsList from "./ExpenseCategoryItemsList";
+import Chart from "./Chart";
+
+export default function BreakdownSectionChart({
+  chartData,
+  topCategories,
+}: any) {
   const isDark = useColorScheme() === "dark";
 
   return (
@@ -57,9 +59,9 @@ export default function BreakdownSectionChart() {
         </TouchableOpacity>
       </View>
 
-      <Chart />
+      <Chart chartData={chartData} />
 
-      <ExpenseCategoryItemsList />
+      <ExpenseCategoryItemsList topCategories={topCategories} />
     </View>
   );
 }

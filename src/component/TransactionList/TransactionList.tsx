@@ -39,6 +39,7 @@ export default function TransactionList({
               category_color={item.category_color}
               category_icon_name={item.category_icon_name}
               transaction_timestamp={item.transaction_timestamp}
+              sync_status={item.sync_status}
             />
           )}
           stickySectionHeadersEnabled={false}

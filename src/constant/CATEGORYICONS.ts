@@ -1,3 +1,5 @@
+// src/constant/CATEGORYICONS.ts
+
 import {
   HouseHeart,
   ReceiptText,

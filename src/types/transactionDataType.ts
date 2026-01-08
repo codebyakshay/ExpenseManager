@@ -14,9 +14,11 @@ export interface TransactionWithCategory {
   image_uri?: string | null;
   note?: string | null;
   transaction_timestamp: number;
-  created_at: number;
+  created_at?: number;
 
-  category_id: number;
+  sync_status: "pending" | "synced" | "failed";
+
+  category_id?: number;
   category_name: string;
   category_icon_name: string;
   category_color: string;
