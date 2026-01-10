@@ -14,10 +14,7 @@ export type TimeRange = "daily" | "weekly";
 
 export default function AnalyticScreen() {
   const isDark = useColorScheme() === "dark";
-
   const [selectedMonth, setSelectedMonth] = useState<MonthNumber>(1);
-  const [selectedTimeRange, setSelectedTimeRange] =
-    useState<TimeRange>("daily");
 
   const { chartData, topCategories, loading } =
     useCategoryAnalytics(selectedMonth);

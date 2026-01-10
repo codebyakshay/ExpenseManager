@@ -6,6 +6,8 @@ import { generateRootKey } from "../security/crypto";
 const KEY_NAME = "root_key";
 const rnBiometrics = new ReactNativeBiometrics();
 
+//src/hook/useSecureKey.ts
+
 export function useSecureKey() {
   function hasKey() {
     return mmkv.contains(KEY_NAME);

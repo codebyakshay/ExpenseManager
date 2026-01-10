@@ -8,26 +8,37 @@ import {
   WalletMinimal,
 } from "lucide-react-native";
 import { isIos } from "../../constant/PLATEFORM";
-import Button from "../../component/Button/Button";
 import { styles } from "./styles";
 import { useSecureKey } from "../../hook/useSecureKey";
 import { useAuth } from "../../auth/AuthContext";
+import { mmkv } from "../../storage/mmkv";
+import { useDeviceRegistration } from "../../hook/useDeviceRegistration";
 
 import MainScreen from "../../component/MainScreen/MainScreen";
 import RippleAnimationBiomatrics from "../../component/RippleAnimationBiomatrics/RippleAnimationBiomatrics";
+import Button from "../../component/Button/Button";
 
 export default function LoginScreen() {
   const isDark = useColorScheme() === "dark";
+
   const { unlockKey } = useSecureKey();
   const { unlockWithKey } = useAuth();
+  const { register } = useDeviceRegistration();
 
   async function handleUnlock() {
-    // const key = await unlockKey();
-    const key = "jdwbajdbkjawdhkuahbdkj";
+    const key = await unlockKey();
+    if (!key) return;
 
-    if (typeof key === "string" && key.length > 0) {
-      unlockWithKey(key);
+    if (!mmkv.getBoolean("device_registered")) {
+      try {
+        await register(key);
+        mmkv.set("device_registered", true);
+      } catch (e) {
+        console.warn("Device registration failed", e);
+      }
     }
+
+    unlockWithKey(key);
   }
 
   return (

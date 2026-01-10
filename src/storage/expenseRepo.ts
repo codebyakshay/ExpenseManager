@@ -4,15 +4,17 @@ import {
   TransactionPayloadType,
   TransactionWithCategory,
 } from "../types/transactionDataType";
+import uuid from "react-native-uuid";
 
 import { openDatabase } from "./database";
 
 export async function addExpense(payload: TransactionPayloadType) {
   const db = await openDatabase();
-
+  const localTransactionId = uuid.v4();
   await db.executeSql(
     `
     INSERT INTO expenses (
+      local_transaction_id,
       vendor_name,
       amount,
       image_uri,
@@ -22,9 +24,10 @@ export async function addExpense(payload: TransactionPayloadType) {
       created_at,
       sync_status
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
     `,
     [
+      localTransactionId,
       payload.vendorName,
       payload.amount,
       payload.image_uri,
@@ -37,22 +40,6 @@ export async function addExpense(payload: TransactionPayloadType) {
   );
 }
 
-export async function updateExpenseSyncStatus(
-  expenseId: number,
-  syncStatus: "pending" | "synced" | "failed",
-) {
-  const db = await openDatabase();
-
-  await db.executeSql(
-    `
-    UPDATE expenses
-    SET sync_status = ?
-    WHERE id = ?;
-    `,
-    [syncStatus, expenseId],
-  );
-}
-
 export async function getExpenses(
   page = 0,
   pageSize = 20,
@@ -62,8 +49,9 @@ export async function getExpenses(
 
   const [result] = await db.executeSql(
     `
-  SELECT
+    SELECT
     e.id,
+    e.local_transaction_id,
     e.vendor_name,
     e.amount,
     e.image_uri,
@@ -100,4 +88,56 @@ export async function resetExpenses(): Promise<void> {
 
   // Reset AUTOINCREMENT counter
   await db.executeSql("DELETE FROM sqlite_sequence WHERE name = 'expenses';");
+}
+
+export async function markExpensesAsSynced(
+  localTransactionIds: string | string[],
+) {
+  // Normalize to array
+  const ids = Array.isArray(localTransactionIds)
+    ? localTransactionIds
+    : [localTransactionIds];
+
+  if (ids.length === 0) return;
+
+  const db = await openDatabase();
+  const placeholders = ids.map(() => "?").join(",");
+
+  await db.executeSql(
+    `
+    UPDATE expenses
+    SET sync_status = 'synced'
+    WHERE local_transaction_id IN (${placeholders});
+    `,
+    ids,
+  );
+}
+
+export async function getPendingExpenses(): Promise<TransactionWithCategory[]> {
+  const db = await openDatabase();
+
+  const [result] = await db.executeSql(
+    `
+    SELECT
+      e.local_transaction_id,
+      e.vendor_name,
+      e.amount,
+      e.image_uri,
+      e.note,
+      e.transaction_timestamp,
+      c.category_name,
+      c.category_icon_name,
+      c.category_color
+    FROM expenses e
+    JOIN categories c ON e.category_id = c.id
+    WHERE e.sync_status = 'pending';
+    `,
+  );
+
+  const rows = [];
+  for (let i = 0; i < result.rows.length; i++) {
+    rows.push(result.rows.item(i));
+  }
+
+  return rows;
 }

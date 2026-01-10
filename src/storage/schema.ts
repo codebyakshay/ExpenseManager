@@ -20,14 +20,18 @@ export async function initDatabase() {
   await db.executeSql(`
     CREATE TABLE IF NOT EXISTS expenses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      
+      local_transaction_id TEXT NOT NULL UNIQUE,
+
       vendor_name TEXT NOT NULL,
       amount REAL NOT NULL,
       image_uri TEXT,
       note TEXT,
       category_id INTEGER NOT NULL,
+      sync_status TEXT NOT NULL DEFAULT 'pending',
       transaction_timestamp INTEGER NOT NULL,
       created_at INTEGER NOT NULL,
-      sync_status TEXT NOT NULL DEFAULT 'pending',
+      
       FOREIGN KEY (category_id) REFERENCES categories(id)
     );
   `);

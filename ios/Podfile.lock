@@ -1811,6 +1811,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
+  - react-native-netinfo (11.4.1):
+    - React-Core
   - react-native-safe-area-context (5.6.2):
     - React-Core
   - react-native-skia (2.2.0):
@@ -2693,6 +2695,7 @@ DEPENDENCIES:
   - "react-native-document-scanner (from `../node_modules/@dariyd/react-native-document-scanner`)"
   - react-native-keyboard-controller (from `../node_modules/react-native-keyboard-controller`)
   - react-native-mmkv (from `../node_modules/react-native-mmkv`)
+  - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - "react-native-skia (from `../node_modules/@shopify/react-native-skia`)"
   - react-native-sqlite-storage (from `../node_modules/react-native-sqlite-storage`)
@@ -2835,6 +2838,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-keyboard-controller"
   react-native-mmkv:
     :path: "../node_modules/react-native-mmkv"
+  react-native-netinfo:
+    :path: "../node_modules/@react-native-community/netinfo"
   react-native-safe-area-context:
     :path: "../node_modules/react-native-safe-area-context"
   react-native-skia:
@@ -2968,6 +2973,7 @@ SPEC CHECKSUMS:
   react-native-document-scanner: c318d73ae4d7b47060b5dbdd38785702e9d04b13
   react-native-keyboard-controller: 0aeff9fda3791c01bb0e78b5809cef0649cfac3e
   react-native-mmkv: df237ae1b10c6deec66787c73498b58c6264c1a6
+  react-native-netinfo: cec9c4e86083cb5b6aba0e0711f563e2fbbff187
   react-native-safe-area-context: 6c8805194166a9d6b3e53ba69ca76756c9bfb052
   react-native-skia: 643d56ff2b52947a64c63a221c7bb931346a6e31
   react-native-sqlite-storage: 0c84826214baaa498796c7e46a5ccc9a82e114ed

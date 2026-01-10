@@ -6,6 +6,8 @@ import { hp, wp } from "../../constant/RESPONSIVE";
 import { ImageObject } from "@dariyd/react-native-document-scanner";
 import { useAddTransaction } from "../../hook/useAddTransaction";
 import { useCategories } from "../../hook/useCategories";
+import { img } from "../../MockData/ImageData";
+
 import MainScreen from "../../component/MainScreen/MainScreen";
 import ReceiptPreviewCard from "../../component/NewExpenseScreenComponents/ReceiptPreviewCard/ReceiptPreviewCard";
 import AmountInputCard from "../../component/NewExpenseScreenComponents/AmountInputCard/AmountInputCard";
@@ -14,7 +16,7 @@ import DateTimeRow from "../../component/NewExpenseScreenComponents/DateTimeRow/
 import CategorySelector from "../../component/NewExpenseScreenComponents/CategorySelector/CategorySelector";
 import NotesInput from "../../component/NewExpenseScreenComponents/NotesInput/NotesInput";
 import Button from "../../component/Button/Button";
-import { img } from "../../MockData/ImageData";
+import { styles } from "./styles";
 
 export default function AddExpenseScreen({ navigation }: never) {
   const isDark = useColorScheme() === "dark";
@@ -146,21 +148,3 @@ export default function AddExpenseScreen({ navigation }: never) {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  submitBtnGroup: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: hp * 0.03,
-  },
-  fieldContainer: {
-    gap: hp * 0.02,
-  },
-
-  amountAndVendorContainer: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    alignItems: "center",
-    gap: wp * 0.03,
-  },
-});
