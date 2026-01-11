@@ -6,39 +6,50 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-import React, { Dispatch, SetStateAction, useState } from "react";
-import { fs, hp, sp, wp } from "../../../constant/RESPONSIVE";
+import { fs, sp } from "../../../constant/RESPONSIVE";
 import { color } from "../../../constant/COLOR";
 import { Aperture, Crop, Dot } from "lucide-react-native";
-import {
-  ImageObject,
-  launchScanner,
-} from "@dariyd/react-native-document-scanner";
+import { launchScanner } from "@dariyd/react-native-document-scanner";
 import { styles } from "./styles";
+import { useVisionText } from "../../../hook/useVisionText";
+import { ReceiptPreviewCardType } from "../../../types/receiptPreviewCardType";
 
 type TextExtractStatus = "pending" | "complete";
-
-interface ReceiptPreviewCardType {
-  imageData: ImageObject | null;
-  setImageData: Dispatch<SetStateAction<ImageObject | null>>;
-}
+const textExtractStatus: TextExtractStatus = "complete";
 
 export default function ReceiptPreviewCard({
   imageData,
   setImageData,
+  setExtractedTextOCR,
+  setIsTextExtracting,
 }: ReceiptPreviewCardType) {
+  //
+
   const isDark = useColorScheme() === "dark";
 
   async function launchDocScanner() {
-    const result = await launchScanner({
-      quality: 0.8,
-      includeBase64: false,
-      maxNumDocuments: 1,
-    } as any);
-    setImageData(result?.images?.[0] ?? null);
-  }
+    try {
+      // 1. Fix "maxNumDocuments" error by casting to 'any'
+      const options: any = {
+        quality: 0.9,
+        maxNumDocuments: 1, // Only 1 receipt
+        includeBase64: false,
+      };
 
-  const textExtractStatus: TextExtractStatus = "complete";
+      const result = await launchScanner(options);
+
+      // 2. Fix "status" and "undefined" errors with safe optional chaining
+      // Note: If 'status' is missing from types, we check images length directly
+      if (result && result.images && result.images.length > 0) {
+        const cleanReceiptImage = result.images[0];
+        setImageData(cleanReceiptImage);
+      } else {
+        console.log("User cancelled or no image captured");
+      }
+    } catch (error) {
+      console.error("Scanner Error:", error);
+    }
+  }
 
   function getStatusColor(isDark: boolean, status: TextExtractStatus) {
     if (isDark) {

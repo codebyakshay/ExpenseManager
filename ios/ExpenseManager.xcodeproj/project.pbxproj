@@ -12,6 +12,9 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		D4931419B6ABE6F4CA1791A0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		E43E879F2F13F5E200FBEC16 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E43E879E2F13F5E100FBEC16 /* GoogleService-Info.plist */; };
+		E470D5D92F12843200E8EBAB /* VisionTextModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = E470D5D82F12843200E8EBAB /* VisionTextModule.swift */; };
+		E470D5DB2F12847D00E8EBAB /* VisionTextModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = E470D5DA2F12847D00E8EBAB /* VisionTextModuleBridge.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,6 +26,10 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = ExpenseManager/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = ExpenseManager/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		C0F4E327217B29F478B822CD /* Pods-ExpenseManager.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpenseManager.debug.xcconfig"; path = "Target Support Files/Pods-ExpenseManager/Pods-ExpenseManager.debug.xcconfig"; sourceTree = "<group>"; };
+		E43E879E2F13F5E100FBEC16 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		E470D5D72F1283CE00E8EBAB /* ExpenseManager-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ExpenseManager-Bridging-Header.h"; sourceTree = "<group>"; };
+		E470D5D82F12843200E8EBAB /* VisionTextModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionTextModule.swift; sourceTree = "<group>"; };
+		E470D5DA2F12847D00E8EBAB /* VisionTextModuleBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VisionTextModuleBridge.m; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F297839EF248B7FB96269C0A /* Pods-ExpenseManager.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpenseManager.release.xcconfig"; path = "Target Support Files/Pods-ExpenseManager/Pods-ExpenseManager.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -70,11 +77,15 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				E470D5DA2F12847D00E8EBAB /* VisionTextModuleBridge.m */,
+				E470D5D82F12843200E8EBAB /* VisionTextModule.swift */,
 				13B07FAE1A68108700A75B9A /* ExpenseManager */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				E470D5D72F1283CE00E8EBAB /* ExpenseManager-Bridging-Header.h */,
+				E43E879E2F13F5E100FBEC16 /* GoogleService-Info.plist */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -131,7 +142,7 @@
 				LastUpgradeCheck = 1210;
 				TargetAttributes = {
 					13B07F861A680F5B00A75B9A = {
-						LastSwiftMigration = 1120;
+						LastSwiftMigration = 1640;
 					};
 				};
 			};
@@ -159,6 +170,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
+				E43E879F2F13F5E200FBEC16 /* GoogleService-Info.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				D4931419B6ABE6F4CA1791A0 /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -246,6 +258,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E470D5D92F12843200E8EBAB /* VisionTextModule.swift in Sources */,
+				E470D5DB2F12847D00E8EBAB /* VisionTextModuleBridge.m in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -276,6 +290,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.codebyakshay.expense.manager;
 				PRODUCT_NAME = ExpenseManager;
+				SWIFT_OBJC_BRIDGING_HEADER = "ExpenseManager-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -304,6 +319,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.codebyakshay.expense.manager;
 				PRODUCT_NAME = ExpenseManager;
+				SWIFT_OBJC_BRIDGING_HEADER = "ExpenseManager-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
