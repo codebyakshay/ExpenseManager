@@ -77,25 +77,25 @@ export default function AddExpenseScreen({ navigation }: never) {
     vendorName &&
     selectedCategory !== undefined;
 
-  async function testRawOCR(imageUri: string) {
-    if (!VisionTextModule) {
-      console.log("VisionTextModule not available");
-      return;
-    }
+  // async function testRawOCR(imageUri: string) {
+  //   if (!VisionTextModule) {
+  //     console.log("VisionTextModule not available");
+  //     return;
+  //   }
 
-    VisionTextModule.recognizeText(imageUri, (result: any) => {
-      console.log("RAW OCR RESULT ↓↓↓");
-      setTempImage(result?.processedImageUri);
+  //   VisionTextModule.recognizeText(imageUri, (result: any) => {
+  //     console.log("RAW OCR RESULT ↓↓↓");
+  //     setTempImage(result?.processedImageUri);
 
-      const groupedLines = groupOCRIntoLines(result.ocrResults);
-      const cleanedLines = cleanOCRLines(groupedLines);
+  //     const groupedLines = groupOCRIntoLines(result.ocrResults);
+  //     const cleanedLines = cleanOCRLines(groupedLines);
 
-      console.log("FINAL CLEANED LINES ↓↓↓");
-      console.log(cleanedLines);
+  //     console.log("FINAL CLEANED LINES ↓↓↓");
+  //     console.log(cleanedLines);
 
-      // console.log(JSON.stringify(result));
-    });
-  }
+  //     // console.log(JSON.stringify(result));
+  //   });
+  // }
 
   useFocusEffect(
     useCallback(() => {
