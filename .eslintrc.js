@@ -1,4 +1,8 @@
 module.exports = {
   root: true,
-  extends: '@react-native',
+  extends: "@react-native",
+  rules: {
+    "react-native/no-inline-styles": "off",
+    "react/jsx-curly-brace-presence": "off",
+  },
 };

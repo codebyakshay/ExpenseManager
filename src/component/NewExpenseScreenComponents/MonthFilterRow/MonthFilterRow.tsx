@@ -1,25 +1,11 @@
-import { FlatList, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 import MonthFilterChip from "../MonthFilterChip/MonthFilterChip";
 import { hp, sp, wp } from "../../../constant/RESPONSIVE";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { MONTH } from "../../../MockData/Months";
 
 const CHIP_WIDTH = wp * 0.27;
 const CHIP_GAP = wp * 0.03;
-
-const data = [
-  { key: 1, monthName: "January", value: 1 },
-  { key: 2, monthName: "February", value: 2 },
-  { key: 3, monthName: "March", value: 3 },
-  { key: 4, monthName: "April", value: 4 },
-  { key: 5, monthName: "May", value: 5 },
-  { key: 6, monthName: "June", value: 6 },
-  { key: 7, monthName: "July", value: 7 },
-  { key: 8, monthName: "August", value: 8 },
-  { key: 9, monthName: "September", value: 9 },
-  { key: 10, monthName: "October", value: 10 },
-  { key: 11, monthName: "November", value: 11 },
-  { key: 12, monthName: "December", value: 12 },
-];
 
 interface MonthFilterRowType {
   selectedMonth: number;
@@ -33,7 +19,7 @@ export default function MonthFilterRow({
   const listRef = useRef<FlatList>(null);
 
   useEffect(() => {
-    const index = data.findIndex((m) => m.value === selectedMonth);
+    const index = MONTH.findIndex((m) => m.value === selectedMonth);
 
     if (index >= 0) {
       requestAnimationFrame(() => {
@@ -49,7 +35,7 @@ export default function MonthFilterRow({
   return (
     <FlatList
       ref={listRef}
-      data={data}
+      data={MONTH}
       keyExtractor={(item) => item.key.toString()}
       renderItem={({ item }) => (
         <MonthFilterChip

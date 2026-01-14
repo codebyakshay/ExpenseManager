@@ -12,7 +12,7 @@ import { CATEGORY_ICONS } from "../../../../constant/CATEGORYICONS";
 import { hexToRgbaFromPercent } from "../../../../util/color";
 
 interface CategoryChipType {
-  id: number;
+  id: number | undefined;
   categoryName: string;
   categoryIcon: keyof typeof CATEGORY_ICONS;
   categoryIconColor: string;

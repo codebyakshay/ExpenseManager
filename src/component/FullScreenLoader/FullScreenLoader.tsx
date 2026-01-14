@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Dimensions, Animated } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Dimensions,
+  Animated,
+  Modal,
+  useColorScheme,
+} from "react-native";
 import LottieView from "lottie-react-native";
+import { fs, hp, wp } from "../../constant/RESPONSIVE";
+import { color } from "../../constant/COLOR";
 
 type Props = {
   visible: boolean;
@@ -8,12 +18,14 @@ type Props = {
 };
 
 export function FullScreenLoader({ visible, text }: Props) {
+  const isDark = useColorScheme() === "dark";
+
   const opacity = useRef(new Animated.Value(0)).current;
-  const [shouldRender, setShouldRender] = useState(visible);
+  const [render, setRender] = useState(visible);
 
   useEffect(() => {
     if (visible) {
-      setShouldRender(true);
+      setRender(true);
       Animated.timing(opacity, {
         toValue: 1,
         duration: 200,
@@ -24,24 +36,37 @@ export function FullScreenLoader({ visible, text }: Props) {
         toValue: 0,
         duration: 200,
         useNativeDriver: true,
-      }).start(() => {
-        setShouldRender(false);
-      });
+      }).start(() => setRender(false));
     }
   }, [visible]);
 
-  if (!shouldRender) return null;
+  if (!render) return null;
 
   return (
-    <Animated.View style={[styles.overlay, { opacity }]}>
-      <LottieView
-        source={require("../../../assets/lottie/Star-Loader-2.lottie")}
-        autoPlay
-        loop
-        style={styles.lottie}
-      />
-      {text && <Text style={styles.text}>{text}</Text>}
-    </Animated.View>
+    <Modal visible transparent animationType="none" statusBarTranslucent>
+      <Animated.View style={[styles.overlay, { opacity }]}>
+        <LottieView
+          source={require("../../../assets/lottie/Star-Loader-2.lottie")}
+          autoPlay
+          loop
+          style={styles.lottie}
+        />
+        {text && (
+          <Text
+            style={[
+              styles.text,
+              {
+                color: isDark
+                  ? color.dark.PrimaryBlueSoft
+                  : color.light.PrimaryBlueSoft,
+              },
+            ]}
+          >
+            {text}
+          </Text>
+        )}
+      </Animated.View>
+    </Modal>
   );
 }
 
@@ -52,18 +77,18 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     zIndex: 9999,
+    height: hp,
+    width: wp,
   },
 
   lottie: {
-    width: 220,
-    height: 220,
+    width: wp * 0.9,
+    height: hp * 0.2,
   },
 
   text: {
-    marginTop: 16,
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "500",
+    fontSize: fs * 17,
+    fontWeight: "600",
     textAlign: "center",
   },
 });

@@ -7,12 +7,20 @@ import {
   View,
 } from "react-native";
 import CategoryChip from "./CategoryChip/CategoryChip";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { FlashList } from "@shopify/flash-list";
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+} from "react";
+
 import { CategoryDataType } from "../../../types/categoryDataType";
 import { fs, hp } from "../../../constant/RESPONSIVE";
 import { color } from "../../../constant/COLOR";
 import { CategoryIconName } from "../../../constant/CATEGORYICONS";
+import { DataSourceType } from "../../../screen/AddExpenseScreen/AddExpenseScreen";
+import { WandSparkles } from "lucide-react-native";
 
 interface CategorySelectorType {
   selectedCategory: number | undefined;
@@ -20,16 +28,47 @@ interface CategorySelectorType {
   label: string;
   categoryData: CategoryDataType[];
   isCategoryLoading: boolean;
+  source: DataSourceType;
 }
 
 export default function CategorySelector({
-  selectedCategory,
+  selectedCategory = 1,
   setSelectedCategory,
   label,
   categoryData,
   isCategoryLoading,
+  source,
 }: CategorySelectorType) {
   const isDark = useColorScheme() === "dark";
+  const listRef = useRef<FlatList>(null);
+  const scrollToCategory = useCallback(
+    (id: number) => {
+      if (!listRef.current || !categoryData || categoryData.length === 0)
+        return;
+
+      const index = categoryData.findIndex((item) => item.id === id);
+      if (index === -1) return;
+
+      requestAnimationFrame(() => {
+        try {
+          listRef.current?.scrollToIndex({
+            index,
+            animated: true,
+            viewPosition: 0.2, // Center the item
+          });
+        } catch (error) {
+          console.warn("Scroll failed:", error);
+        }
+      });
+    },
+    [categoryData],
+  );
+
+  useEffect(() => {
+    if (selectedCategory !== undefined) {
+      scrollToCategory(selectedCategory);
+    }
+  }, [selectedCategory, scrollToCategory]);
 
   if (isCategoryLoading) {
     return (
@@ -73,14 +112,28 @@ export default function CategorySelector({
           >
             {label}
           </Text>
+
+          <View>
+            {source === "AI" && (
+              <WandSparkles
+                color={
+                  isDark
+                    ? color.dark.PrimaryBlueAccent
+                    : color.light.PrimaryBlueAccent
+                }
+                size={fs * 14}
+              />
+            )}
+          </View>
         </View>
 
-        <View>
-          <FlatList
-            horizontal
-            data={categoryData}
-            keyExtractor={(item) => item.id.toString()}
-            renderItem={({ item }) => (
+        <FlatList
+          horizontal
+          ref={listRef}
+          data={categoryData}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <View>
               <CategoryChip
                 id={item.id}
                 categoryIcon={item.category_icon_name as CategoryIconName}
@@ -89,13 +142,24 @@ export default function CategorySelector({
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
               />
-            )}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              gap: 10,
-            }}
-          />
-        </View>
+            </View>
+          )}
+          showsHorizontalScrollIndicator={false}
+          onScrollToIndexFailed={(info) => {
+            const wait = new Promise((resolve) => setTimeout(resolve, 500));
+            wait.then(() => {
+              listRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+                viewPosition: 0.5,
+              });
+            });
+          }}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            gap: 10,
+          }}
+        />
       </View>
     </>
   );
@@ -108,6 +172,9 @@ const styles = StyleSheet.create({
 
   inputLabelContainer: {
     marginBottom: hp * 0.01,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
   },
   inputLabelTextStyle: {
     fontWeight: "500",

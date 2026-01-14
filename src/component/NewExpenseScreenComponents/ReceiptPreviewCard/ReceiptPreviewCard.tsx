@@ -11,14 +11,13 @@ import { Aperture, Crop, Dot } from "lucide-react-native";
 import { launchScanner } from "@dariyd/react-native-document-scanner";
 import { styles } from "./styles";
 import { ReceiptPreviewCardType } from "../../../types/receiptPreviewCardType";
-import { useReceiptProcessor } from "../../../hook/useReceiptProcessor";
 
-type TextExtractStatus = "pending" | "complete";
-const textExtractStatus: TextExtractStatus = "complete";
+type TextExtractStatusType = "pending" | "complete";
 
 export default function ReceiptPreviewCard({
   imageData,
-  setImageData,
+  onImageSelected,
+  textExtractStatus,
 }: ReceiptPreviewCardType) {
   //
 
@@ -36,7 +35,7 @@ export default function ReceiptPreviewCard({
 
       if (result && result.images && result.images.length > 0) {
         const cleanReceiptImage = result.images[0];
-        setImageData(cleanReceiptImage);
+        onImageSelected(cleanReceiptImage);
       } else {
         console.error("User cancelled or no image captured");
       }
@@ -45,7 +44,11 @@ export default function ReceiptPreviewCard({
     }
   }
 
-  function getStatusColor(isDark: boolean, status: TextExtractStatus) {
+  function getStatusColor(
+    isDark: boolean,
+    status: TextExtractStatusType,
+    type: "icon" | "text",
+  ) {
     if (isDark) {
       return status === "complete"
         ? color.dark.SuccessSynced
@@ -90,13 +93,11 @@ export default function ReceiptPreviewCard({
             >
               <Dot
                 size={fs * 40}
-                color={getStatusColor(isDark, textExtractStatus)}
+                color={getStatusColor(isDark, textExtractStatus, "icon")}
               />
               <Text
                 style={{
-                  color: isDark
-                    ? color.dark.PrimaryText
-                    : color.light.PrimaryText,
+                  color: getStatusColor(isDark, textExtractStatus, "text"),
 
                   fontWeight: "600",
                 }}

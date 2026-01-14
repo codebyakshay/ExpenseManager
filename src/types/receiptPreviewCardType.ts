@@ -3,5 +3,7 @@ import { Dispatch, SetStateAction } from "react";
 
 export interface ReceiptPreviewCardType {
   imageData: ImageObject | null;
-  setImageData: Dispatch<SetStateAction<ImageObject | null>>;
+  onImageSelected: (image: ImageObject) => void;
+
+  textExtractStatus: "pending" | "complete";
 }

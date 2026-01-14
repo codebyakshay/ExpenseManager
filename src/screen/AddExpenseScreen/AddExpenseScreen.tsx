@@ -9,7 +9,7 @@ import { useCategories } from "../../hook/useCategories";
 import { img } from "../../MockData/ImageData";
 import { styles } from "./styles";
 import { useReceiptProcessor } from "../../hook/useReceiptProcessor";
-import { CategoryType } from "../../hook/useReceiptAi";
+import { CategoryType, ReceiptAIResult } from "../../hook/useReceiptAi";
 
 import MainScreen from "../../component/MainScreen/MainScreen";
 import ReceiptPreviewCard from "../../component/NewExpenseScreenComponents/ReceiptPreviewCard/ReceiptPreviewCard";
@@ -21,13 +21,23 @@ import NotesInput from "../../component/NewExpenseScreenComponents/NotesInput/No
 import Button from "../../component/Button/Button";
 import { FullScreenLoader } from "../../component/FullScreenLoader/FullScreenLoader";
 
-export default function AddExpenseScreen({ navigation }: never) {
+export type DataSourceType = "AI" | "USER" | null;
+
+export default function AddExpenseScreen({}: never) {
   const isDark = useColorScheme() === "dark";
-  const { run, isRunning, error } = useReceiptProcessor();
+  const { run, isRunning, stage } = useReceiptProcessor();
+
+  const loaderText =
+    stage === "ocr"
+      ? "Reading receipt…"
+      : stage === "ai"
+      ? "Analyzing details…"
+      : undefined;
 
   // field local data
-  const [imageData, setImageData] = useState<ImageObject | null>(img);
+  const [imageData, setImageData] = useState<ImageObject | null>(null);
   const [amountSpent, setAmountSpent] = useState<string | null>("");
+  const [dataSource, setDataSource] = useState<DataSourceType>(null);
   const [vendorName, setVendorName] = useState<string | null>("");
   const [transactionDateTime, setTransactionDateTime] = useState<Date>(
     new Date(),
@@ -36,8 +46,9 @@ export default function AddExpenseScreen({ navigation }: never) {
     number | undefined
   >();
   const [note, setNote] = useState<string | undefined>("");
+  const [extrectedReceiptData, setExtrectedReceiptData] =
+    useState<ReceiptAIResult | null>();
 
-  // custom hooks
   const clearForm = useCallback(() => {
     setImageData(null);
     setAmountSpent("");
@@ -47,6 +58,7 @@ export default function AddExpenseScreen({ navigation }: never) {
     setNote("");
   }, []);
 
+  // custom hooks
   const { submit, isSubmitting, isFormValid } = useAddTransaction({
     imageData,
     amountSpent,
@@ -76,23 +88,47 @@ export default function AddExpenseScreen({ navigation }: never) {
           console.log("No AI result (offline or OCR failed)");
           return;
         }
-        console.log("OCR AND AI RESULT", ocrResult);
-        console.log("Vendor:", ocrResult.vendor_name);
-        console.log("Category:", ocrResult.category_name);
-        console.log("category id:", ocrResult.category_id);
+        setExtrectedReceiptData(ocrResult);
       } catch (error) {
         console.error("Error in startScan:", error);
       }
     },
-    [imageData],
+    [run],
   );
 
-  // ai processing
+  const handleImageSelected = useCallback(
+    async (image: ImageObject) => {
+      setImageData(image);
+      await startScan(image.uri, categoryForAi);
+    },
+    [categoryForAi, startScan],
+  );
+
+  const handleVendorChange = useCallback(
+    (text: string) => {
+      setVendorName(text);
+
+      if (dataSource === "AI") {
+        setDataSource("USER");
+      }
+    },
+    [dataSource],
+  );
+
   useEffect(() => {
-    if (imageData) {
-      startScan(imageData.uri, categoryForAi);
+    if (!extrectedReceiptData) return;
+
+    const { vendor_name, category_id } = extrectedReceiptData;
+
+    if (vendor_name) {
+      setVendorName(vendor_name);
+      setDataSource("AI");
     }
-  }, [imageData]);
+
+    if (typeof category_id === "number") {
+      setSelectedCategory(Number(category_id));
+    }
+  }, [extrectedReceiptData]);
 
   return (
     <>
@@ -108,13 +144,16 @@ export default function AddExpenseScreen({ navigation }: never) {
         }}
         keyboardDismissMode="interactive"
       >
-        <FullScreenLoader visible={true} text="Processing receipt…" />
+        <FullScreenLoader visible={isRunning} text={loaderText} />
 
         <MainScreen>
           <View style={styles.fieldContainer}>
             <ReceiptPreviewCard
               imageData={imageData}
-              setImageData={setImageData}
+              onImageSelected={handleImageSelected}
+              textExtractStatus={
+                extrectedReceiptData?.category_id ? "complete" : "pending"
+              }
             />
 
             <View style={styles.amountAndVendorContainer}>
@@ -129,7 +168,8 @@ export default function AddExpenseScreen({ navigation }: never) {
                 label="Vendor"
                 placeholder="Vendor"
                 vendorName={vendorName}
-                setVendorName={setVendorName}
+                onChangeVendor={handleVendorChange}
+                source={dataSource}
               />
             </View>
 
@@ -144,6 +184,7 @@ export default function AddExpenseScreen({ navigation }: never) {
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
               label="Category"
+              source={dataSource}
             />
 
             <NotesInput

@@ -2,32 +2,31 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   useColorScheme,
   View,
 } from "react-native";
 import { color } from "../../../constant/COLOR";
 import { fs, hp, sp, wp } from "../../../constant/RESPONSIVE";
-import { ShoppingCart, Store, X } from "lucide-react-native";
+import { ShoppingCart, Store, WandSparkles, X } from "lucide-react-native";
+import { DataSourceType } from "../../../screen/AddExpenseScreen/AddExpenseScreen";
 
 interface VendorInputType {
   label: string;
   placeholder: string;
   vendorName: string | null;
-  setVendorName: React.Dispatch<React.SetStateAction<string | null>>;
+  onChangeVendor: (text: string) => void;
+
+  source: DataSourceType;
 }
 
 export default function VendorInput({
   label,
   placeholder,
   vendorName,
-  setVendorName,
+  onChangeVendor,
+  source,
 }: VendorInputType) {
   const isDark = useColorScheme() === "dark";
-
-  function clearText() {
-    setVendorName("");
-  }
 
   return (
     <View style={styles.amountInputCardContainer}>
@@ -64,8 +63,8 @@ export default function VendorInput({
             isDark ? color.dark.Warning : color.light.Warning
           }
           keyboardType="default"
-          value={vendorName as string}
-          onChangeText={(t) => setVendorName(t)}
+          value={vendorName || ""}
+          onChangeText={onChangeVendor}
           style={[
             styles.inputBoxFieldStyle,
             {
@@ -74,7 +73,19 @@ export default function VendorInput({
           ]}
         />
 
-        {/* <WandSparkles /> */}
+        <View style={styles.aiAutoFilledIcon}>
+          {source === "AI" && (
+            <WandSparkles
+              color={
+                isDark
+                  ? color.dark.PrimaryBlueAccent
+                  : color.light.PrimaryBlueAccent
+              }
+              size={fs * 14}
+            />
+          )}
+        </View>
+        {/**/}
       </View>
     </View>
   );
@@ -115,5 +126,10 @@ const styles = StyleSheet.create({
     borderRadius: sp * 3,
     paddingHorizontal: wp * 0.05,
     fontWeight: "600",
+  },
+
+  aiAutoFilledIcon: {
+    position: "absolute",
+    right: wp * 0.02,
   },
 });
