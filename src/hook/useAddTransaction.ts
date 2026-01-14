@@ -4,7 +4,7 @@ import { addExpense } from "../storage/expenseRepo";
 import { ImageObject } from "@dariyd/react-native-document-scanner";
 
 type UseAddTransactionParams = {
-  imageData: ImageObject | null;
+  imageData?: ImageObject | null;
   amountSpent: string | null;
   vendorName: string | null;
   transactionDateTime: Date;
@@ -24,15 +24,21 @@ export function useAddTransaction({
 }: UseAddTransactionParams) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const parsedAmount = Number(amountSpent);
+
+  const isFormValid =
+    !!amountSpent &&
+    !isNaN(parsedAmount) &&
+    parsedAmount > 0 &&
+    !!vendorName &&
+    vendorName.trim() !== "" &&
+    selectedCategory !== undefined &&
+    transactionDateTime instanceof Date &&
+    !isNaN(transactionDateTime.getTime());
+
   async function submit() {
-    if (isSubmitting) return;
+    if (isSubmitting || !isFormValid) return;
 
-    const parsedAmount = Number(amountSpent);
-
-    if (!imageData) {
-      console.warn("Missing imageData");
-      return;
-    }
     if (!amountSpent || amountSpent.trim() === "") {
       console.warn("Missing amountSpent");
       return;
@@ -61,7 +67,7 @@ export function useAddTransaction({
 
     try {
       const payload: TransactionPayloadType = {
-        image_uri: imageData.uri,
+        image_uri: imageData?.uri,
         amount: parsedAmount,
         vendorName,
         transaction_timestamp: transactionDateTime.getTime(),
@@ -81,5 +87,6 @@ export function useAddTransaction({
   return {
     submit,
     isSubmitting,
+    isFormValid,
   };
 }

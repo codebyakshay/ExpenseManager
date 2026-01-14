@@ -1,6 +1,5 @@
 import {
   Image,
-  StyleSheet,
   Text,
   TouchableOpacity,
   useColorScheme,
@@ -11,8 +10,8 @@ import { color } from "../../../constant/COLOR";
 import { Aperture, Crop, Dot } from "lucide-react-native";
 import { launchScanner } from "@dariyd/react-native-document-scanner";
 import { styles } from "./styles";
-import { useVisionText } from "../../../hook/useVisionText";
 import { ReceiptPreviewCardType } from "../../../types/receiptPreviewCardType";
+import { useReceiptProcessor } from "../../../hook/useReceiptProcessor";
 
 type TextExtractStatus = "pending" | "complete";
 const textExtractStatus: TextExtractStatus = "complete";
@@ -20,8 +19,6 @@ const textExtractStatus: TextExtractStatus = "complete";
 export default function ReceiptPreviewCard({
   imageData,
   setImageData,
-  setExtractedTextOCR,
-  setIsTextExtracting,
 }: ReceiptPreviewCardType) {
   //
 
@@ -29,7 +26,6 @@ export default function ReceiptPreviewCard({
 
   async function launchDocScanner() {
     try {
-      // 1. Fix "maxNumDocuments" error by casting to 'any'
       const options: any = {
         quality: 0.9,
         maxNumDocuments: 1, // Only 1 receipt
@@ -38,13 +34,11 @@ export default function ReceiptPreviewCard({
 
       const result = await launchScanner(options);
 
-      // 2. Fix "status" and "undefined" errors with safe optional chaining
-      // Note: If 'status' is missing from types, we check images length directly
       if (result && result.images && result.images.length > 0) {
         const cleanReceiptImage = result.images[0];
         setImageData(cleanReceiptImage);
       } else {
-        console.log("User cancelled or no image captured");
+        console.error("User cancelled or no image captured");
       }
     } catch (error) {
       console.error("Scanner Error:", error);

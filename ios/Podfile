@@ -13,12 +13,27 @@ prepare_react_native_project!
 target 'ExpenseManager' do
   config = use_native_modules!
 
+  # Mandatory for React Native Firebase 15+ & Swift compatibility
+  use_frameworks! :linkage => :static
+  $RNFirebaseAsStaticFramework = true
+
   use_react_native!(
     :path => config[:reactNativePath],
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
+  # ALL custom logic must go inside this post_install block
   post_install do |installer|
+    # FIX for 'ReactCommon/RuntimeExecutor.h' not found in 0.81.0
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['HEADER_SEARCH_PATHS'] ||= '$(inherited) '
+        config.build_settings['HEADER_SEARCH_PATHS'] << '"$(PODS_ROOT)/Headers/Public/React-Core"'
+        config.build_settings['HEADER_SEARCH_PATHS'] << '"$(PODS_ROOT)/Headers/Public/React-bridging"'
+      end
+    end
+
+    # Standard React Native setup
     react_native_post_install(
       installer,
       config[:reactNativePath],

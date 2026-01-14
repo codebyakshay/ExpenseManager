@@ -1,5 +1,5 @@
 export interface TransactionPayloadType {
-  image_uri: string;
+  image_uri?: string | null;
   amount: number;
   vendorName: string;
   transaction_timestamp: number;

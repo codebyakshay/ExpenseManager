@@ -1,18 +1,18 @@
 // src/services/deviceService.ts
 
-import { Platform } from "react-native";
-
 export async function registerDevice(payload: {
   deviceId: string;
   rootKey: string;
+  platform: string;
   appVersion: string;
 }) {
   console.log({
     deviceId: payload.deviceId,
     rootKey: payload.rootKey,
-    platform: Platform.OS,
+    platform: payload.platform,
     appVersion: payload.appVersion,
   });
+
   const res = await fetch("http://192.168.29.58:4000/api/devices/register", {
     method: "POST",
     headers: {
@@ -21,7 +21,7 @@ export async function registerDevice(payload: {
     body: JSON.stringify({
       deviceId: payload.deviceId,
       rootKey: payload.rootKey,
-      platform: Platform.OS,
+      platform: payload.platform,
       appVersion: payload.appVersion,
     }),
   });

@@ -1,11 +1,5 @@
-import {
-  useColorScheme,
-  View,
-  NativeModules,
-  Image,
-  ImageProps,
-} from "react-native";
-import { useCallback, useState } from "react";
+import { useColorScheme, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { color } from "../../constant/COLOR";
 import { hp } from "../../constant/RESPONSIVE";
@@ -14,7 +8,8 @@ import { useAddTransaction } from "../../hook/useAddTransaction";
 import { useCategories } from "../../hook/useCategories";
 import { img } from "../../MockData/ImageData";
 import { styles } from "./styles";
-import { useFocusEffect } from "@react-navigation/native";
+import { useReceiptProcessor } from "../../hook/useReceiptProcessor";
+import { CategoryType } from "../../hook/useReceiptAi";
 
 import MainScreen from "../../component/MainScreen/MainScreen";
 import ReceiptPreviewCard from "../../component/NewExpenseScreenComponents/ReceiptPreviewCard/ReceiptPreviewCard";
@@ -24,11 +19,11 @@ import DateTimeRow from "../../component/NewExpenseScreenComponents/DateTimeRow/
 import CategorySelector from "../../component/NewExpenseScreenComponents/CategorySelector/CategorySelector";
 import NotesInput from "../../component/NewExpenseScreenComponents/NotesInput/NotesInput";
 import Button from "../../component/Button/Button";
-import { cleanOCRLines, groupOCRIntoLines } from "../../util/groupOCRIntoLines";
+import { FullScreenLoader } from "../../component/FullScreenLoader/FullScreenLoader";
 
 export default function AddExpenseScreen({ navigation }: never) {
   const isDark = useColorScheme() === "dark";
-  const { VisionTextModule } = NativeModules;
+  const { run, isRunning, error } = useReceiptProcessor();
 
   // field local data
   const [imageData, setImageData] = useState<ImageObject | null>(img);
@@ -42,11 +37,6 @@ export default function AddExpenseScreen({ navigation }: never) {
   >();
   const [note, setNote] = useState<string | undefined>("");
 
-  const [extractedTextOCR, setExtractedTextOCR] = useState<string | null>("");
-  const [isTextExtracting, setIsTextExtracting] = useState(false);
-
-  const [tempImage, setTempImage] = useState<ImageProps>();
-
   // custom hooks
   const clearForm = useCallback(() => {
     setImageData(null);
@@ -57,7 +47,7 @@ export default function AddExpenseScreen({ navigation }: never) {
     setNote("");
   }, []);
 
-  const { submit, isSubmitting } = useAddTransaction({
+  const { submit, isSubmitting, isFormValid } = useAddTransaction({
     imageData,
     amountSpent,
     vendorName,
@@ -70,50 +60,39 @@ export default function AddExpenseScreen({ navigation }: never) {
   const { categories: categoryData, loading: isCategoryLoading } =
     useCategories();
 
-  // visaul disableing
-  const isFormValid =
-    amountSpent &&
-    Number(amountSpent) > 0 &&
-    vendorName &&
-    selectedCategory !== undefined;
+  const categoryForAi = categoryData.map((item) => {
+    return {
+      category_id: item.id!,
+      category_name: item.category_name,
+    };
+  });
 
-  async function testRawOCR(imageUri: string) {
-    if (!VisionTextModule) {
-      console.log("VisionTextModule not available");
-      return;
-    }
+  const startScan = useCallback(
+    async (imageUri: string, categories: CategoryType[]) => {
+      try {
+        const ocrResult = await run({ imageUri, categories });
 
-    VisionTextModule.recognizeText(imageUri, (result: any) => {
-      console.log("RAW OCR RESULT ↓↓↓");
-      setTempImage(result?.processedImageUri);
-
-      const groupedLines = groupOCRIntoLines(result.ocrResults);
-      const cleanedLines = cleanOCRLines(groupedLines);
-
-      console.log("FINAL CLEANED LINES ↓↓↓");
-      console.log(cleanedLines);
-
-      // console.log(JSON.stringify(result));
-    });
-  }
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!imageData?.uri) return;
-
-      testRawOCR(imageData.uri);
-
-      // optional cleanup
-      return () => {};
-    }, [imageData?.uri]),
+        if (!ocrResult) {
+          console.log("No AI result (offline or OCR failed)");
+          return;
+        }
+        console.log("OCR AND AI RESULT", ocrResult);
+        console.log("Vendor:", ocrResult.vendor_name);
+        console.log("Category:", ocrResult.category_name);
+        console.log("category id:", ocrResult.category_id);
+      } catch (error) {
+        console.error("Error in startScan:", error);
+      }
+    },
+    [imageData],
   );
 
-  // console.log(
-  //   "isTextExtracting: ",
-  //   isTextExtracting,
-  //   "extractedTextOCR: ",
-  //   extractedTextOCR,
-  // );
+  // ai processing
+  useEffect(() => {
+    if (imageData) {
+      startScan(imageData.uri, categoryForAi);
+    }
+  }, [imageData]);
 
   return (
     <>
@@ -129,85 +108,69 @@ export default function AddExpenseScreen({ navigation }: never) {
         }}
         keyboardDismissMode="interactive"
       >
+        <FullScreenLoader visible={true} text="Processing receipt…" />
+
         <MainScreen>
           <View style={styles.fieldContainer}>
             <ReceiptPreviewCard
               imageData={imageData}
               setImageData={setImageData}
-              setExtractedTextOCR={setExtractedTextOCR}
-              setIsTextExtracting={setIsTextExtracting}
-            />
-          </View>
-
-          <Image
-            source={{ uri: tempImage }}
-            style={{
-              height: 500,
-              width: 200,
-            }}
-          />
-
-          <Image
-            source={{ uri: imageData?.uri }}
-            style={{
-              height: 500,
-              width: 200,
-            }}
-          />
-
-          <View style={styles.amountAndVendorContainer}>
-            <AmountInputCard
-              label={"Amount"}
-              placeholder="Amount"
-              amountSpent={amountSpent}
-              setAmountSpent={setAmountSpent}
             />
 
-            <VendorInput
-              label="Vendor"
-              placeholder="Vendor"
-              vendorName={vendorName}
-              setVendorName={setVendorName}
-            />
-          </View>
+            <View style={styles.amountAndVendorContainer}>
+              <AmountInputCard
+                label={"Amount"}
+                placeholder="Amount"
+                amountSpent={amountSpent}
+                setAmountSpent={setAmountSpent}
+              />
 
-          <DateTimeRow
-            transactionDateTime={transactionDateTime}
-            setTransactionDateTime={setTransactionDateTime}
-          />
-
-          <CategorySelector
-            isCategoryLoading={isCategoryLoading}
-            categoryData={categoryData}
-            selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
-            label="Category"
-          />
-
-          <NotesInput
-            note={note}
-            setNote={setNote}
-            label="Note"
-            placeholder="Add detials..."
-          />
-
-          <View style={styles.submitBtnGroup}>
-            <View style={{ width: "48%" }}>
-              <Button
-                title="clear"
-                isPrimary={false}
-                onPress={() => clearForm()}
+              <VendorInput
+                label="Vendor"
+                placeholder="Vendor"
+                vendorName={vendorName}
+                setVendorName={setVendorName}
               />
             </View>
 
-            <View style={{ width: "48%" }}>
-              <Button
-                title="submit"
-                isPrimary
-                onPress={submit}
-                isLoading={isSubmitting}
-                isDisabled={!isFormValid || isSubmitting}
-              />
+            <DateTimeRow
+              transactionDateTime={transactionDateTime}
+              setTransactionDateTime={setTransactionDateTime}
+            />
+
+            <CategorySelector
+              isCategoryLoading={isCategoryLoading}
+              categoryData={categoryData}
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
+              label="Category"
+            />
+
+            <NotesInput
+              note={note}
+              setNote={setNote}
+              label="Note"
+              placeholder="Add detials..."
+            />
+
+            <View style={styles.submitBtnGroup}>
+              <View style={{ width: "48%" }}>
+                <Button
+                  title="clear"
+                  isPrimary={false}
+                  onPress={() => clearForm()}
+                />
+              </View>
+
+              <View style={{ width: "48%" }}>
+                <Button
+                  title="submit"
+                  isPrimary
+                  onPress={submit}
+                  isLoading={isSubmitting}
+                  isDisabled={!isFormValid || isSubmitting}
+                />
+              </View>
             </View>
           </View>
         </MainScreen>

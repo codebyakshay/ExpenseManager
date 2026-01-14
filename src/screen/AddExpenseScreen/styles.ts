@@ -5,7 +5,7 @@ export const styles = StyleSheet.create({
   submitBtnGroup: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: hp * 0.03,
+    marginTop: hp * 0.01,
   },
   fieldContainer: {
     gap: hp * 0.02,

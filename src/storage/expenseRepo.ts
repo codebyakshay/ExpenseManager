@@ -30,8 +30,10 @@ export async function addExpense(payload: TransactionPayloadType) {
       localTransactionId,
       payload.vendorName,
       payload.amount,
-      payload.image_uri,
+
+      payload.image_uri ?? null,
       payload.note ?? null,
+
       payload.category_id,
       payload.transaction_timestamp,
       Date.now(),
@@ -78,16 +80,6 @@ export async function getExpenses(
   }
 
   return rows;
-}
-
-export async function resetExpenses(): Promise<void> {
-  const db = await openDatabase();
-
-  // Remove all rows
-  await db.executeSql("DELETE FROM expenses;");
-
-  // Reset AUTOINCREMENT counter
-  await db.executeSql("DELETE FROM sqlite_sequence WHERE name = 'expenses';");
 }
 
 export async function markExpensesAsSynced(
