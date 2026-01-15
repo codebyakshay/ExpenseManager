@@ -46,9 +46,9 @@ export default function Button({
 
   function fontColor(isDark: boolean, isPrimary: boolean) {
     if (isPrimary) {
-      return isDark ? color.dark.TextOnPrimary : color.light.TextOnPrimary;
+      return isDark ? color.dark.PrimaryText : color.light.PrimaryText;
     } else {
-      return isDark ? color.dark.TextOnPrimary : color.light.TertiaryText;
+      return isDark ? color.dark.SecondaryText : color.light.SecondaryText;
     }
   }
 

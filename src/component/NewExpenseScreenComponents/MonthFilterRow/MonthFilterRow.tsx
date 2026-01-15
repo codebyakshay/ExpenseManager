@@ -57,7 +57,7 @@ export default function MonthFilterRow({
         paddingVertical: hp * 0.01,
         paddingHorizontal: wp * 0.01,
       }}
-      style={{ borderRadius: 99, width: "100%" }}
+      style={{ width: "100%" }}
     />
   );
 }
