@@ -6,7 +6,6 @@ import { hp } from "../../constant/RESPONSIVE";
 import { ImageObject } from "@dariyd/react-native-document-scanner";
 import { useAddTransaction } from "../../hook/useAddTransaction";
 import { useCategories } from "../../hook/useCategories";
-import { img } from "../../MockData/ImageData";
 import { styles } from "./styles";
 import { useReceiptProcessor } from "../../hook/useReceiptProcessor";
 import { CategoryType, ReceiptAIResult } from "../../hook/useReceiptAi";

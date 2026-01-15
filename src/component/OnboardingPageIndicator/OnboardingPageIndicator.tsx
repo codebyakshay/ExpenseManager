@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from "react-native-reanimated";
+import { color } from "../../constant/COLOR";
 
 type Props = {
   total: number;
@@ -49,5 +50,10 @@ const styles = StyleSheet.create({
   },
   activeDot: {
     backgroundColor: "#4DA3FF", // primary blue
+
+    shadowColor: color.dark.PrimaryBlueAccent,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
   },
 });

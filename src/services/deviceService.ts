@@ -6,13 +6,6 @@ export async function registerDevice(payload: {
   platform: string;
   appVersion: string;
 }) {
-  console.log({
-    deviceId: payload.deviceId,
-    rootKey: payload.rootKey,
-    platform: payload.platform,
-    appVersion: payload.appVersion,
-  });
-
   const res = await fetch("http://192.168.29.58:4000/api/devices/register", {
     method: "POST",
     headers: {

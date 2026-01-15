@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  View,
   Text,
   StyleSheet,
-  Dimensions,
   Animated,
   Modal,
   useColorScheme,

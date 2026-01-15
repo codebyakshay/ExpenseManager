@@ -32,7 +32,7 @@ interface CategorySelectorType {
 }
 
 export default function CategorySelector({
-  selectedCategory = 1,
+  selectedCategory,
   setSelectedCategory,
   label,
   categoryData,
@@ -146,7 +146,7 @@ export default function CategorySelector({
           )}
           showsHorizontalScrollIndicator={false}
           onScrollToIndexFailed={(info) => {
-            const wait = new Promise((resolve) => setTimeout(resolve, 500));
+            const wait = new Promise((resolve) => setTimeout(resolve, 100));
             wait.then(() => {
               listRef.current?.scrollToIndex({
                 index: info.index,

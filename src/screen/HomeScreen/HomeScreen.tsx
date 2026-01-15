@@ -24,26 +24,18 @@ export default function HomeScreen() {
 
   return (
     <MainScreen>
-      <View style={styles.topContainer}>
-        <View style={styles.headerContainer}>
-          <PageHeader />
-        </View>
+      <PageHeader />
 
-        <View style={styles.totalSpendingContainer}>
-          <TotalSpendingThisMonth
-            monthName={selectedMonthName}
-            amountThisMonth={currentMonthTotal}
-            previusMonthAmount={previousMonthTotal}
-          />
-        </View>
+      <TotalSpendingThisMonth
+        monthName={selectedMonthName}
+        amountThisMonth={currentMonthTotal}
+        previusMonthAmount={previousMonthTotal}
+      />
 
-        <View style={styles.monthContainer}>
-          <MonthFilterRow
-            selectedMonth={selectedMonth}
-            setSelectedMonth={setSelectedMonth}
-          />
-        </View>
-      </View>
+      <MonthFilterRow
+        selectedMonth={selectedMonth}
+        setSelectedMonth={setSelectedMonth}
+      />
 
       <View style={styles.bottomContainer}>
         {loading ? (
@@ -57,13 +49,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  topContainer: {},
-  headerContainer: {},
-
-  monthContainer: {},
-
-  totalSpendingContainer: {},
-
   bottomContainer: {
     flex: 1,
   },
