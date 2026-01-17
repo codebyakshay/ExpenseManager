@@ -32,6 +32,7 @@ export const color = {
     SuccessSynced: "#22C55E",
     Warning: "#F59E0B",
     Error: "#EF4444",
+    Golden: "#FFD700",
 
     // ===== OVERLAYS / EFFECTS =====
     OverlayLight: "rgba(17, 24, 39, 0.04)",
@@ -71,6 +72,7 @@ export const color = {
     SuccessSynced: "#22C55E",
     Warning: "#F59E0B",
     Error: "#EF4444",
+    Golden: "#FFD700",
 
     // ===== OVERLAYS / EFFECTS =====
     OverlayDark: "rgba(0, 0, 0, 0.35)",

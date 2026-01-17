@@ -108,7 +108,7 @@ export default function OnboardingScreen({
     } else {
       // DONE → persist flag + navigate
       mmkv.set("hasCompletedOnboarding", true);
-      navigation.replace("Login");
+      navigation.replace("ProfileSetupScreen_1");
     }
   }, [navigation]);
 
@@ -132,7 +132,7 @@ export default function OnboardingScreen({
 
   const handleSkip = useCallback(() => {
     mmkv.set("hasCompletedOnboarding", true);
-    navigation.replace("Login");
+    navigation.replace("ProfileSetupScreen_1");
   }, [navigation]);
 
   return (

@@ -10,22 +10,48 @@ import React from "react";
 import { LanguageSupportType } from "../../types/LanguageSupportType";
 import { color } from "../../constant/COLOR";
 import { fs, hp, sp, wp } from "../../constant/RESPONSIVE";
+import { hexToRgbaFromPercent } from "../../util/color";
+
+interface LanguageSupportCardType extends LanguageSupportType {
+  isActive: boolean;
+  onPress: () => void;
+}
 
 export default function LanguageSupportCard({
   id,
   countryFlag,
   countryLanguage,
-}: LanguageSupportType) {
+  isActive,
+  onPress,
+}: LanguageSupportCardType) {
   const isDark = useColorScheme() === "dark";
 
   return (
     <TouchableOpacity
+      onPress={onPress}
       style={[
         styles.currencyCardContainer,
         {
           backgroundColor: isDark
             ? color.dark.SecondaryBackground
             : color.light.SecondaryBackground,
+
+          shadowColor: isActive
+            ? isDark
+              ? color.dark.PrimaryBlueAccent
+              : color.light.PrimaryBlueAccent
+            : undefined,
+
+          borderColor: isActive
+            ? hexToRgbaFromPercent(
+                isDark ? color.dark.PrimaryBlue : color.light.PrimaryBlue,
+                40,
+              )
+            : isDark
+            ? color.dark.PrimaryBackground
+            : color.light.PrimaryBackground,
+
+          borderWidth: isActive ? 1 : 1,
         },
       ]}
     >
@@ -68,6 +94,10 @@ const styles = StyleSheet.create({
     gap: 15,
     alignItems: "center",
     justifyContent: "center",
+
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
   },
   symbolCircle: {
     height: hp * 0.09,

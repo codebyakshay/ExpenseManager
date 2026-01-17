@@ -3,7 +3,7 @@ import React, { ReactNode } from "react";
 import { hp } from "../../../constant/RESPONSIVE";
 
 interface CustomProfileSetupScreenHeaderType {
-  leftIcon: ReactNode;
+  leftIcon?: ReactNode;
   centerText: ReactNode;
 }
 
@@ -18,7 +18,8 @@ export default function CustomProfileSetupScreenHeader({
         style={{
           justifyContent: "center",
           alignItems: "center",
-          ...StyleSheet.absoluteFillObject,
+          alignSelf: "center",
+          width: "100%",
           zIndex: -99,
         }}
       >

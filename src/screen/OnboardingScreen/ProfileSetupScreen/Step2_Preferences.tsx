@@ -1,31 +1,64 @@
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from "react-native";
-import React, { useCallback } from "react";
+import { Text, TouchableOpacity, useColorScheme, View } from "react-native";
+import React, { useCallback, useState } from "react";
 import MainScreen from "../../../component/MainScreen/MainScreen";
-import CustomProfileSetupScreenHeader from "./CustomProfileSetupScreenHeader";
 import { ChevronLeft } from "lucide-react-native";
 import { color } from "../../../constant/COLOR";
-import { fs, hp, wp } from "../../../constant/RESPONSIVE";
+import { fs, hp } from "../../../constant/RESPONSIVE";
 import { CurrencyData } from "../../../MockData/CurrencyData";
-import CurrencyCard from "../../../component/CurrencyCard/CurrencyCard";
 import { LanguageData } from "../../../MockData/LanguageData";
-import LanguageSupportCard from "../../../component/LanguageSupportCard/LanguageSupportCard";
 import { useNavigation } from "@react-navigation/native";
+import { styles } from "./Step2_Preferences.styles";
 import Button from "../../../component/Button/Button";
+import CurrencyCard from "../../../component/CurrencyCard/CurrencyCard";
+import LanguageSupportCard from "../../../component/LanguageSupportCard/LanguageSupportCard";
+import CustomProfileSetupScreenHeader from "./CustomProfileSetupScreenHeader";
+import { CurrencyDataType } from "../../../types/CurrencyDataType";
+import { LanguageSupportType } from "../../../types/LanguageSupportType";
+import { useAppStore } from "../../../store/useAppStore";
 
 export default function Step2_Preferences() {
   const navigation = useNavigation<any>();
-
   const isDark = useColorScheme() === "dark";
+  const setSelectedCurrencyStore = useAppStore(
+    (state) => state.setCurrencyData,
+  );
+  const setSelectedLangaugeStore = useAppStore(
+    (state) => state.setPreferredLanguage,
+  );
+
+  const isStep1Skiped = useAppStore((state) => state.isStep1Skipped);
+
+  const [selectedCurrencyData, setSelectedCurrencyData] =
+    useState<CurrencyDataType>({
+      id: 2,
+      currencyFull: "US. Dollar",
+      currencyShort: "USD",
+      currencySymb: "$",
+    });
+
+  const [selectedLangauge, setSelectedLangauge] = useState<LanguageSupportType>(
+    {
+      id: 1,
+      countryFlag: require("../../../../assets/images/flags/united-states.png"),
+      countryLanguage: "English US",
+    },
+  );
 
   const handleNavigation = useCallback(() => {
+    if (!selectedCurrencyData || !selectedLangauge) {
+      return;
+    }
+
+    setSelectedCurrencyStore(selectedCurrencyData);
+    setSelectedLangaugeStore(selectedLangauge);
     navigation.navigate("ProfileSetupScreen_3");
-  }, [navigation]);
+  }, [
+    navigation,
+    selectedCurrencyData,
+    selectedLangauge,
+    setSelectedCurrencyStore,
+    setSelectedLangaugeStore,
+  ]);
 
   function getLabelTextColor(isDark: boolean): string {
     if (isDark) {
@@ -39,22 +72,6 @@ export default function Step2_Preferences() {
     <MainScreen>
       <View style={{ width: "100%", flex: 1 }}>
         <CustomProfileSetupScreenHeader
-          leftIcon={
-            <TouchableOpacity
-              hitSlop={{ top: 20, left: 20, right: 20, bottom: 20 }}
-              style={{
-                zIndex: 1,
-              }}
-            >
-              <ChevronLeft
-                size={fs * 46}
-                color={
-                  isDark ? color.dark.PrimaryText : color.light.PrimaryText
-                }
-                strokeWidth={1}
-              />
-            </TouchableOpacity>
-          }
           centerText={
             <View style={styles.headerTextContainer}>
               <Text
@@ -67,7 +84,7 @@ export default function Step2_Preferences() {
                   },
                 ]}
               >
-                Step 2 of 4
+                Step 2 of 3
               </Text>
             </View>
           }
@@ -131,10 +148,12 @@ export default function Step2_Preferences() {
           {CurrencyData.map((item) => (
             <CurrencyCard
               key={item.id}
+              id={item.id}
               currencyFull={item.currencyFull}
               currencyShort={item.currencyShort}
               currencySymb={item.currencySymb}
-              id={item.id}
+              isActive={selectedCurrencyData?.id === item.id}
+              onPress={() => setSelectedCurrencyData(item)}
             />
           ))}
         </View>
@@ -171,70 +190,24 @@ export default function Step2_Preferences() {
                 id={item.id}
                 countryFlag={item.countryFlag}
                 countryLanguage={item.countryLanguage}
+                isActive={selectedLangauge?.id === item.id}
+                onPress={() => setSelectedLangauge(item)}
               />
             );
           })}
         </View>
 
-        <View style={styles.btnContainer}>
+        <View
+          style={[
+            styles.btnContainer,
+            {
+              bottom: isStep1Skiped ? hp * 0.03 : hp * 0.09,
+            },
+          ]}
+        >
           <Button isPrimary title="Continue" onPress={handleNavigation} />
         </View>
       </View>
     </MainScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  headerTextContainer: {},
-  headerTextStyle: {
-    fontWeight: "500",
-  },
-
-  titleContainer: {},
-  titleTextStyle: {
-    fontSize: fs * 50,
-    fontWeight: "900",
-  },
-
-  subTitleContainer: {
-    marginTop: wp * 0.03,
-  },
-
-  subTitleTextStyle: {
-    fontSize: fs * 18,
-    fontWeight: "400",
-  },
-
-  labelContainer: {
-    marginVertical: wp * 0.035,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  labelTextStyle: {
-    fontSize: fs * 14,
-    fontWeight: "600",
-    lineHeight: 30,
-  },
-
-  currencyContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 10,
-  },
-
-  languageSupportContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 10,
-  },
-
-  btnContainer: {
-    position: "absolute",
-    width: "100%",
-    bottom: hp * 0.09,
-  },
-});

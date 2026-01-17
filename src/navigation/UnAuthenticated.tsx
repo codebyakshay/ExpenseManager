@@ -11,11 +11,18 @@ import Step4_Success from "../screen/OnboardingScreen/ProfileSetupScreen/Step4_S
 const Stack = createNativeStackNavigator();
 
 export default function UnAuthenticated() {
-  const showOnboarding = !mmkv.getBoolean("hasCompletedOnboarding");
+  const hasCompletedOnboarding = mmkv.getBoolean("hasCompletedOnboarding");
+  const hasCompletedProfileSetup = mmkv.getBoolean("hasCompletedProfileSetup");
+
+  const getInitialRoute = () => {
+    if (!hasCompletedOnboarding) return "Onboarding";
+    if (!hasCompletedProfileSetup) return "ProfileSetupScreen_1";
+    return "Login";
+  };
 
   return (
     <Stack.Navigator
-      initialRouteName={showOnboarding ? "Onboarding" : "ProfileSetupScreen_1"}
+      initialRouteName={getInitialRoute()}
       screenOptions={{
         headerShown: false,
         animation: "slide_from_right",
