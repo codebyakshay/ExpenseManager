@@ -9,15 +9,20 @@ import MainScreen from "../../component/MainScreen/MainScreen";
 import MonthSelector from "../../component/AnalyticScreenComponents/MonthSelector";
 import SpendingTrendGraph from "../../component/AnalyticScreenComponents/SpendingTrendGraph";
 import BreakdownSectionChart from "../../component/AnalyticScreenComponents/BreakdownSectionChart";
+import { useMonthlyTransactions } from "../../hook/useMonthlyTransactions";
 
 export type TimeRange = "daily" | "weekly";
 
 export default function AnalyticScreen() {
   const isDark = useColorScheme() === "dark";
   const [selectedMonth, setSelectedMonth] = useState<MonthNumber>(1);
+  const [selectedTimeRange, setSelectedTimeRange] =
+    useState<TimeRange>("weekly");
 
   const { chartData, topCategories, loading } =
     useCategoryAnalytics(selectedMonth);
+
+  const { data } = useMonthlyTransactions(selectedMonth);
 
   return (
     <MainScreen>
@@ -39,12 +44,15 @@ export default function AnalyticScreen() {
             { borderColor: isDark ? color.dark.Divider : color.light.Divider },
           ]}
         />
-        {/* <SpendingTrendGraph
+        <SpendingTrendGraph
+          key="spending-trend-graph"
           selectedTimeRange={selectedTimeRange}
           setSelectedTimeRange={setSelectedTimeRange}
-        /> */}
+          data={data}
+        />
 
         <BreakdownSectionChart
+          key="breakdown-chart"
           chartData={chartData}
           topCategories={topCategories}
         />

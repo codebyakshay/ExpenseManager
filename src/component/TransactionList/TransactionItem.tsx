@@ -7,7 +7,7 @@ import { hexToRgbaFromPercent } from "../../util/color";
 import { CATEGORY_ICONS } from "../../constant/CATEGORYICONS";
 import { CircleCheck, Clock, TriangleAlert } from "lucide-react-native";
 import { fs } from "../../constant/RESPONSIVE";
-import { capitalize } from "../../util/string";
+import { capitalize, truncate } from "../../util/string";
 
 type SyncStatus = "synced" | "pending" | "failed";
 
@@ -103,7 +103,7 @@ export default function TransactionItem({
               &bull;
             </Text>
             <Text style={[styles.timeTextStyle, { color: secondaryTextColor }]}>
-              {category_name}
+              {truncate(category_name, 12)}
             </Text>
           </View>
         </View>

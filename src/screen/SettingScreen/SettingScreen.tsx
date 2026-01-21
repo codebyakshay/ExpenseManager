@@ -1,72 +1,406 @@
-import { Alert, StyleSheet, Text, View } from "react-native";
-import React, { useState } from "react";
-import MainScreen from "../../component/MainScreen/MainScreen";
-import Button from "../../component/Button/Button";
 import {
-  createCategory,
-  deleteAllCategories,
-  getCategories,
-} from "../../storage/categoryRepo";
-import { categoryData } from "../../MockData/CATEGORY";
-import { categoriesService } from "../../services/categoriesService";
+  Image,
+  ScrollView,
+  Text,
+  useColorScheme,
+  View,
+  RefreshControl,
+  Alert,
+  TouchableOpacity,
+} from "react-native";
+import { useState, useCallback, useMemo } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import {
+  ChevronRight,
+  Cloudy,
+  Wifi,
+  RotateCw,
+  ScanText,
+  BadgeCent,
+  Download,
+  ExternalLink,
+  Shredder,
+} from "lucide-react-native";
+import { fs, hp, wp } from "../../constant/RESPONSIVE";
+import { useAppStore } from "../../store/useAppStore";
+import { color } from "../../constant/COLOR";
+import { useSyncStatus } from "../../hook/useSyncStatus";
+import { useStorageStatus } from "../../hook/useStorageStatus";
+import { styles } from "./SettingScreen.styles";
+
+import MainScreen from "../../component/MainScreen/MainScreen";
+import CustomSwitch from "../../component/CustomSwitch/CustomSwitch";
+import { formatRelativeTime } from "../../util/date";
+import StorageInfoCard from "../../component/StorageInfoCard/StorageInfoCard";
+import SettingSection from "../../component/SettingsComponents/SettingSection";
+import SettingItem from "../../component/SettingsComponents/SettingItem";
+import { useBackgroundTransactionSync } from "../../hook/useBackgroundTransactionSync";
 
 export default function SettingScreen() {
-  const [loading, setLoading] = useState<boolean>(false);
+  const navigation = useNavigation();
+  const isDark = useColorScheme() == "dark";
+  const [isWifiOnly, setIsWifiOnly] = useState(false);
+  const [isAutoScan, setIsAutoScan] = useState(true);
 
-  async function deleteDategory() {
-    await deleteAllCategories();
-    console.log("deleted");
-  }
+  const {
+    profilePictureSource: profilepicture,
+    currencyData,
+    lastSyncTimestamp,
+  } = useAppStore((state) => state);
+  const { isSynced, pendingCount } = useSyncStatus();
+  const { forceSync, isSyncing: isCloudSyncing } =
+    useBackgroundTransactionSync();
 
-  async function getCategory() {
-    const result = await getCategories();
+  const { isLoading, totalStorage, remainingStorage, storageItems, refresh } =
+    useStorageStatus();
 
-    console.log("result", result);
-  }
+  const getCurrencyText = () => {
+    return currencyData
+      ? `${currencyData.currencyShort} (${currencyData.currencySymb})`
+      : "USD ($)";
+  };
 
-  async function addCategory() {
-    setLoading(true);
-    console.log("done2");
-    await createCategory(categoryData);
-    console.log("done1");
-    setLoading(false);
-  }
+  const renderChevron = (type: "default" | "warning" | "error" = "default") => {
+    let chevColor = isDark ? color.dark.IconPrimary : color.light.IconPrimary;
+    if (type === "warning")
+      chevColor = isDark ? color.dark.Warning : color.light.Warning;
+    if (type === "error")
+      chevColor = isDark ? color.dark.Error : color.light.Error;
+    return <ChevronRight size={fs * 18} color={chevColor} strokeWidth={1.5} />;
+  };
 
-  async function addCategoriesToBackend() {
-    try {
-      setLoading(true);
+  const syncStatusText = useMemo(() => {
+    if (!lastSyncTimestamp) return "Never";
+    const diffInSeconds = Math.floor((Date.now() - lastSyncTimestamp) / 1000);
+    if (isSynced && diffInSeconds >= 60) return "Synced";
+    return formatRelativeTime(lastSyncTimestamp);
+  }, [lastSyncTimestamp, isSynced]);
 
-      const syncedCategories = await categoriesService(categoryData);
-
-      console.log("syncedCategories", syncedCategories);
-      // TODO (important):
-      // - save to SQLite
-      // - update app state
-      // - replace local category list
-    } catch (err) {
-      console.error("❌ Category sync failed:", err);
-    } finally {
-      setLoading(false);
+  const handleForceCloudSync = useCallback(() => {
+    if (isCloudSyncing) return;
+    if (pendingCount > 0) {
+      forceSync();
+    } else {
+      Alert.alert("Cloud Sync", "Your data is already up to date!");
     }
-  }
+  }, [isCloudSyncing, pendingCount, forceSync]);
+
+  const handleProfileScreenNavigations = useCallback(() => {
+    // navigation.navigate('')
+  }, [navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   return (
     <MainScreen>
-      <Text>SettingScreen</Text>
-      <Button
-        title="delete category"
-        onPress={deleteDategory}
-        isLoading={loading}
-      />
+      <View style={styles.screenTitleContainer}>
+        <View>
+          <Text
+            style={[
+              styles.screenTitleTextStyle,
+              {
+                color: isDark
+                  ? color.dark.PrimaryText
+                  : color.light.PrimaryText,
+              },
+            ]}
+          >
+            Settings
+          </Text>
+        </View>
 
-      <Button title="add category" onPress={addCategory} isLoading={loading} />
+        <View style={styles.profilePictureContainer}>
+          <TouchableOpacity
+            activeOpacity={0.5}
+            onPress={handleProfileScreenNavigations}
+          >
+            <Image
+              source={
+                profilepicture
+                  ? { uri: profilepicture as any }
+                  : require("../../../assets/images/space.png")
+              }
+              style={[styles.profilePictureImageStyle]}
+            />
 
-      <Button
-        title="add categories to backend"
-        onPress={addCategoriesToBackend}
-        isLoading={loading}
-      />
+            <View
+              style={[
+                styles.plusIconForProfilePicture,
+                {
+                  backgroundColor: isDark
+                    ? color.dark.CardSurface
+                    : color.light.CardSurface,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  textAlign: "center",
+                  fontSize: fs * 12,
+                  fontWeight: "500",
+                }}
+              >
+                +
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingVertical: hp * 0.01 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading}
+            onRefresh={refresh}
+            tintColor={isDark ? "white" : "black"}
+          />
+        }
+      >
+        {/* Storage Section */}
+        <SettingSection settingSectionTitle="STORAGE">
+          <StorageCardWrapper
+            isDark={isDark}
+            isLoading={isLoading}
+            totalStorage={totalStorage}
+            remainingStorage={remainingStorage}
+            storageItems={storageItems}
+          />
+        </SettingSection>
+
+        {/* Sync & Cloud Section */}
+        <SettingSection settingSectionTitle="SYNC & CLOUD">
+          <SettingItem
+            label="Sync status"
+            leftIcon={
+              <Cloudy
+                size={fs * 18}
+                color={
+                  isDark ? color.dark.IconPrimary : color.light.IconPrimary
+                }
+                strokeWidth={1.5}
+              />
+            }
+            rightComponent={
+              <View style={styles.rightComponentContainer}>
+                <Text
+                  style={{
+                    color: isDark
+                      ? color.dark.SecondaryText
+                      : color.light.SecondaryText,
+                  }}
+                >
+                  {syncStatusText}
+                </Text>
+                <View
+                  style={{
+                    width: wp * 0.02,
+                    height: wp * 0.02,
+                    borderRadius: 99,
+                    backgroundColor: isSynced
+                      ? isDark
+                        ? color.dark.SuccessSynced
+                        : color.light.SuccessSynced
+                      : isDark
+                      ? color.dark.Error
+                      : color.light.Error,
+                  }}
+                />
+              </View>
+            }
+          />
+
+          <SettingItem
+            label="Sync over Wi-Fi only"
+            leftIcon={
+              <Wifi
+                size={fs * 18}
+                color={
+                  isDark ? color.dark.IconPrimary : color.light.IconPrimary
+                }
+                strokeWidth={1.5}
+              />
+            }
+            rightComponent={
+              <CustomSwitch
+                value={isWifiOnly}
+                onValueChange={setIsWifiOnly}
+                activeColor={
+                  isDark ? color.dark.IconPrimary : color.light.IconPrimary
+                }
+              />
+            }
+          />
+
+          <SettingItem
+            onPress={handleForceCloudSync}
+            label="Force Cloud Sync"
+            leftIcon={
+              <RotateCw
+                size={fs * 18}
+                color={
+                  isDark ? color.dark.IconPrimary : color.light.IconPrimary
+                }
+                strokeWidth={1.5}
+              />
+            }
+            rightComponent={renderChevron()}
+          />
+        </SettingSection>
+
+        {/* Intelligence Section */}
+        <SettingSection settingSectionTitle="INTELLIGENCE" type="success">
+          <SettingItem
+            label="Auto-scan Receipt"
+            type="success"
+            leftIcon={
+              <ScanText
+                size={fs * 18}
+                color={
+                  isDark ? color.dark.SuccessSynced : color.light.SuccessSynced
+                }
+                strokeWidth={1.5}
+              />
+            }
+            rightComponent={
+              <CustomSwitch
+                value={isAutoScan}
+                onValueChange={setIsAutoScan}
+                activeColor={
+                  isDark ? color.dark.SuccessSynced : color.light.SuccessSynced
+                }
+              />
+            }
+          />
+
+          <SettingItem
+            label="Default Currency"
+            type="success"
+            leftIcon={
+              <BadgeCent
+                size={fs * 18}
+                color={
+                  isDark ? color.dark.SuccessSynced : color.light.SuccessSynced
+                }
+                strokeWidth={1.5}
+              />
+            }
+            rightComponent={
+              <View
+                style={styles.renderRightComponentForDefaultCurrencyContainer}
+              >
+                <Text
+                  style={{
+                    color: isDark
+                      ? color.dark.SecondaryText
+                      : color.light.SecondaryText,
+                  }}
+                >
+                  {getCurrencyText()}
+                </Text>
+                {/* {renderChevron()} */}
+              </View>
+            }
+          />
+        </SettingSection>
+
+        {/* Data Management Section */}
+        <SettingSection settingSectionTitle="DATA MANAGEMENT" type="warning">
+          <SettingItem
+            label="Export Data"
+            type="warning"
+            leftIcon={
+              <Download
+                size={fs * 18}
+                color={isDark ? color.dark.Warning : color.light.Warning}
+                strokeWidth={1.5}
+              />
+            }
+            rightComponent={
+              <View style={styles.renderRightComponentForExportDataContainer}>
+                <Text
+                  style={{
+                    color: isDark
+                      ? color.dark.SecondaryText
+                      : color.light.SecondaryText,
+                  }}
+                >
+                  CSV, PDF
+                </Text>
+                {renderChevron("warning")}
+              </View>
+            }
+          />
+
+          <SettingItem
+            label="Share to Accountant"
+            type="warning"
+            leftIcon={
+              <ExternalLink
+                size={fs * 18}
+                color={isDark ? color.dark.Warning : color.light.Warning}
+                strokeWidth={1.5}
+              />
+            }
+            rightComponent={renderChevron("warning")}
+          />
+        </SettingSection>
+
+        {/* Reset & Erase Section */}
+        <SettingSection settingSectionTitle="RESET & ERASE" type="error">
+          <SettingItem
+            label="Wipe All Data"
+            type="error"
+            leftIcon={
+              <Shredder
+                size={fs * 18}
+                color={isDark ? color.dark.Error : color.light.Error}
+                strokeWidth={1.5}
+              />
+            }
+            rightComponent={renderChevron("error")}
+          />
+        </SettingSection>
+      </ScrollView>
     </MainScreen>
   );
 }
-const styles = StyleSheet.create({});
+
+const StorageCardWrapper = ({
+  isDark,
+  isLoading,
+  totalStorage,
+  remainingStorage,
+  storageItems,
+}: {
+  isDark: boolean;
+  isLoading: boolean;
+  totalStorage: string;
+  remainingStorage: string;
+  storageItems: any[];
+}) => {
+  if (isLoading) {
+    return (
+      <View
+        style={{ height: 100, justifyContent: "center", alignItems: "center" }}
+      >
+        <Text style={{ color: isDark ? "white" : "black" }}>
+          Loading Storage...
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <StorageInfoCard
+      totalStorage={totalStorage}
+      remainingStorage={remainingStorage}
+      storageData={storageItems}
+    />
+  );
+};

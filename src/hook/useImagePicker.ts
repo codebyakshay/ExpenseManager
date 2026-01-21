@@ -55,7 +55,7 @@ export const useImagePicker = () => {
   const clearImage = useCallback(() => {
     setSelectedImage(null);
     ImagePicker.clean().catch((ex) =>
-      console.log("Error cleaning temp images", ex),
+      console.error("Error cleaning temp images", ex),
     );
   }, []);
 

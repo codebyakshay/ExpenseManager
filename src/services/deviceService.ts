@@ -1,4 +1,18 @@
-// src/services/deviceService.ts
+import { API_URL } from "@env";
+import { authFetch } from "./apiClient";
+
+export interface StorageStatusResponse {
+  status: string;
+  limit_bytes: number;
+  used_bytes: number;
+  remaining_bytes: number;
+  storageData: {
+    id: number;
+    name: string;
+    color: string;
+    valueBytes: number;
+  }[];
+}
 
 export async function registerDevice(payload: {
   deviceId: string;
@@ -6,10 +20,11 @@ export async function registerDevice(payload: {
   platform: string;
   appVersion: string;
 }) {
-  const res = await fetch("http://192.168.29.58:4000/api/devices/register", {
+  const res = await fetch(`${API_URL}/api/devices/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "x-registration-secret": "expense-secret-2026",
     },
     body: JSON.stringify({
       deviceId: payload.deviceId,
@@ -23,4 +38,15 @@ export async function registerDevice(payload: {
     const err = await res.json();
     throw new Error(err.message ?? "Device registration failed");
   }
+}
+
+export async function getStorageStatus(): Promise<StorageStatusResponse> {
+  const res = await authFetch(`${API_URL}/api/devices/storage-status`);
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message ?? "Failed to fetch storage status");
+  }
+
+  return res.json();
 }

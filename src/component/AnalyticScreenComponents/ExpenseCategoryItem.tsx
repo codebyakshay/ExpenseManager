@@ -5,6 +5,7 @@ import { fs, hp, wp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
 import { hexToRgbaFromPercent } from "../../util/color";
 import { CATEGORY_ICONS, CategoryIconName } from "../../constant/CATEGORYICONS";
+import { truncate } from "../../util/string";
 
 interface ExpenseCategoryItemType {
   IconName: CategoryIconName; // ✅ NOT string
@@ -52,7 +53,7 @@ export default function ExpenseCategoryItem({
                 { color: getPrimaryTextColor(isDark) },
               ]}
             >
-              {categoryName || "categoryName"}
+              {truncate(categoryName, 12)}
             </Text>
             {/* // total of transactions for that same category // */}
 

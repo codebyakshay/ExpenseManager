@@ -1,22 +1,26 @@
-import { StyleSheet, Text, useColorScheme, View } from "react-native";
+import { StyleSheet, useColorScheme, View } from "react-native";
 import React, { Dispatch, SetStateAction } from "react";
 import TrendHeader from "./TrendHeader";
 import { TimeRange } from "../../screen/AnalyticScreen/AnalyticScreen";
-import { CartesianChart, Line } from "victory-native";
-import { Text as SvgText } from "react-native-svg";
 import { hp, sp, wp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
 import TrendLineGraph from "./TrendLineGraph";
+import { TransactionWithCategory } from "../../types/transactionDataType";
+import { useTrendData } from "../../hook/useTrendData";
 
 interface SpendingTrendGraphType {
   selectedTimeRange: TimeRange;
   setSelectedTimeRange: Dispatch<SetStateAction<TimeRange>>;
+  data: TransactionWithCategory[];
 }
 export default function SpendingTrendGraph({
   selectedTimeRange,
   setSelectedTimeRange,
+  data,
 }: SpendingTrendGraphType) {
   const isDark = useColorScheme() === "dark";
+
+  const { graphData, totalAmount } = useTrendData(data, selectedTimeRange);
 
   return (
     <View
@@ -32,9 +36,13 @@ export default function SpendingTrendGraph({
       <TrendHeader
         selectedTimeRange={selectedTimeRange}
         setSelectedTimeRange={setSelectedTimeRange}
+        totalAmount={totalAmount}
       />
 
-      <TrendLineGraph selectedTimeRange={selectedTimeRange} />
+      <TrendLineGraph
+        selectedTimeRange={selectedTimeRange}
+        graphData={graphData}
+      />
     </View>
   );
 }

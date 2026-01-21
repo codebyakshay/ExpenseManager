@@ -3,23 +3,26 @@ import { useState } from "react";
 import { useMonthlySpending } from "../../hook/useMonthlySpending";
 import { MONTH } from "../../MockData/Months";
 import { useMonthlyTransactions } from "../../hook/useMonthlyTransactions";
+import { useBackgroundTransactionSync } from "../../hook/useBackgroundTransactionSync";
 
 import MainScreen from "../../component/MainScreen/MainScreen";
 import MonthFilterRow from "../../component/NewExpenseScreenComponents/MonthFilterRow/MonthFilterRow";
 import PageHeader from "../../component/PageHeader/PageHeader";
 import TotalSpendingThisMonth from "../../component/TotalSpendingThisMonth/TotalSpendingThisMonth";
 import TransactionList from "../../component/TransactionList/TransactionList";
-import { useBackgroundTransactionSync } from "../../hook/useBackgroundTransactionSync";
 
 export default function HomeScreen() {
   useBackgroundTransactionSync();
 
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
-  const { data: transactions, loading } = useMonthlyTransactions(selectedMonth);
-
+  const {
+    data: transactions,
+    loading,
+    loadMore,
+    isFetchingMore,
+  } = useMonthlyTransactions(selectedMonth);
   const { currentMonthTotal, previousMonthTotal } =
     useMonthlySpending(selectedMonth);
-
   const selectedMonthName = MONTH[selectedMonth - 1]?.monthName ?? "";
 
   return (
@@ -41,7 +44,11 @@ export default function HomeScreen() {
         {loading ? (
           <ActivityIndicator size={"small"} />
         ) : (
-          <TransactionList transactionData={transactions} />
+          <TransactionList
+            transactionData={transactions}
+            onEndReached={loadMore}
+            isFetchingMore={isFetchingMore}
+          />
         )}
       </View>
     </MainScreen>

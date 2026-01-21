@@ -2,6 +2,12 @@
 
 import { CategoryDataType } from "../types/categoryDataType";
 import { openDatabase } from "./database";
+import { mmkv } from "./mmkv";
+import { categoryData } from "../MockData/CATEGORY";
+import {
+  categoriesService,
+  fetchBackendCategories,
+} from "../services/categoriesService";
 
 export async function createCategory(
   input: CategoryDataType | CategoryDataType[],
@@ -43,45 +49,64 @@ export async function getCategories() {
   return rows;
 }
 
-export async function getExpensesByMonthOnly(month: number) {
-  const db = await openDatabase();
-
-  const monthString = month.toString().padStart(2, "0"); // 1 → "01"
-
-  const [result] = await db.executeSql(
-    `
-    SELECT
-      e.id,
-      e.vendor_name,
-      e.amount,
-      e.image_uri,
-      e.note,
-      e.transaction_timestamp,
-      e.created_at,
-      e.sync_status,
-      c.id AS category_id,
-      c.category_name,
-      c.category_icon_name,
-      c.category_color
-    FROM expenses e
-    JOIN categories c ON e.category_id = c.id
-    WHERE strftime('%m', e.transaction_timestamp / 1000, 'unixepoch') = ?
-    ORDER BY e.transaction_timestamp DESC;
-    `,
-    [monthString],
-  );
-
-  const rows = [];
-  for (let i = 0; i < result.rows.length; i++) {
-    rows.push(result.rows.item(i));
-  }
-
-  return rows;
-}
-
 export async function deleteAllCategories() {
   const db = await openDatabase();
-  const [result] = await db.executeSql(`DELETE FROM categories;`);
+  await db.executeSql(`DELETE FROM categories;`);
+}
 
-  console.log(result);
+export async function seedLocalCategories() {
+  const hasSeededLocal = mmkv.getBoolean("has_seeded_local");
+  if (!hasSeededLocal) {
+    try {
+      const db = await openDatabase();
+      const [result] = await db.executeSql(
+        "SELECT COUNT(*) as count FROM categories",
+      );
+      const count = result.rows.item(0).count;
+
+      if (count > 0) {
+        // Database already has data, sync the flag and skip insert
+        console.log(
+          "Categories already exist in DB. Skipping seed and updating flag.",
+        );
+        mmkv.set("has_seeded_local", true);
+      } else {
+        // Database is empty, proceed with seed
+        await createCategory(categoryData);
+        mmkv.set("has_seeded_local", true);
+      }
+    } catch (e) {
+      console.error("Local category seeding failed:", e);
+    }
+  }
+}
+
+export async function seedCategoriesToBackend() {
+  // 2. Backend Sync (Requires Auth)
+  const hasSyncedBackend = mmkv.getBoolean("has_synced_backend");
+  if (!hasSyncedBackend) {
+    const deviceId = mmkv.getString("device_id");
+    const rootKey = mmkv.getString("root_key");
+
+    if (!deviceId || !rootKey) {
+      console.error("Backend category sync skipped: Missing auth credentials.");
+      return;
+    }
+
+    try {
+      const backendInfo = await fetchBackendCategories();
+      if (backendInfo.status === "ok" && backendInfo.total === 0) {
+        console.log("Backend empty, syncing categories...");
+        const localCategories = await getCategories();
+        await categoriesService(localCategories);
+      } else {
+        console.log(
+          `Backend already has ${backendInfo.total} categories. Skipping sync.`,
+        );
+      }
+      mmkv.set("has_synced_backend", true);
+    } catch (error) {
+      console.error("Backend category sync failed:", error);
+    }
+  }
 }

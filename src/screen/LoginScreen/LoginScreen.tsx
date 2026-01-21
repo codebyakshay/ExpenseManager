@@ -13,6 +13,7 @@ import { useSecureKey } from "../../hook/useSecureKey";
 import { useAuth } from "../../auth/AuthContext";
 import { mmkv } from "../../storage/mmkv";
 import { useDeviceRegistration } from "../../hook/useDeviceRegistration";
+import { seedCategoriesToBackend } from "../../storage/categoryRepo";
 
 import MainScreen from "../../component/MainScreen/MainScreen";
 import RippleAnimationBiomatrics from "../../component/RippleAnimationBiomatrics/RippleAnimationBiomatrics";
@@ -33,9 +34,13 @@ export default function LoginScreen() {
       try {
         await register(key);
         mmkv.set("device_registered", true);
+        await seedCategoriesToBackend();
       } catch (e) {
         console.warn("Device registration failed", e);
       }
+    } else {
+      // Even if already registered, check if categories need syncing
+      await seedCategoriesToBackend();
     }
 
     unlockWithKey(key);

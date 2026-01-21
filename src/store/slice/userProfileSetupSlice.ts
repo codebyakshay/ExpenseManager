@@ -4,11 +4,12 @@ import { StateCreator } from "zustand";
 import { CurrencyDataType } from "../../types/CurrencyDataType";
 import { LanguageSupportType } from "../../types/LanguageSupportType";
 import { GenderOptionType } from "../../screen/OnboardingScreen/ProfileSetupScreen/Step1_Info";
+import { ImageProps } from "react-native";
 
 export interface UserProfileSetupSliceType {
   FullName: string | null;
   SelectedGender: GenderOptionType | null;
-  profilePictureSource: string | null;
+  profilePictureSource: ImageProps | null;
   isStep1Skipped: boolean | null;
   currencyData: CurrencyDataType | null;
   preferredLanguage: LanguageSupportType | null;
@@ -19,7 +20,7 @@ export interface UserProfileSetupSliceType {
   // Actions
   setFullName: (name: string | null) => void;
   setSelectedGender: (gender: GenderOptionType | null) => void;
-  setProfilePictureSource: (source: string | null) => void;
+  setProfilePictureSource: (source: ImageProps | null) => void;
   setIsStep1Skipped: (isStep1Skipped: boolean | null) => void;
   setCurrencyData: (data: CurrencyDataType | null) => void;
   setPreferredLanguage: (language: LanguageSupportType | null) => void;

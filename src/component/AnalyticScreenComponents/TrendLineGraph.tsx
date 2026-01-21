@@ -1,54 +1,19 @@
-import { StyleSheet, Text, useColorScheme, View } from "react-native";
+import { StyleSheet, useColorScheme, View } from "react-native";
 import { LineChart } from "react-native-gifted-charts";
-import { DAILY_OCTOBER_DATA } from "../../MockData/GraphData";
 import { color } from "../../constant/COLOR";
 import { fs, hp, wp } from "../../constant/RESPONSIVE";
 import { TimeRange } from "../../screen/AnalyticScreen/AnalyticScreen";
-import { useEffect, useMemo } from "react";
 
 interface TrendLineGraphType {
   selectedTimeRange: TimeRange;
+  graphData: any[]; // Or define a more specific type if desired
 }
 
 export default function TrendLineGraph({
   selectedTimeRange,
+  graphData,
 }: TrendLineGraphType) {
   const isDark = useColorScheme() === "dark";
-
-  // Map your data to the format required by the library
-  const formattedData = DAILY_OCTOBER_DATA.map((item) => ({
-    value: item.total,
-    label: item.day.toString(), // Optional: if you want dates on X-axis
-  }));
-
-  const getWeeklyData = (dailyData: any[]) => {
-    const weeklyData: any[] = [];
-    let currentWeekTotal = 0;
-    let weekCounter = 1;
-
-    dailyData.forEach((item, index) => {
-      currentWeekTotal += item.total;
-
-      // Every 7 days OR if it's the last day of the month
-      if ((index + 1) % 7 === 0 || index === dailyData.length - 1) {
-        weeklyData.push({
-          value: currentWeekTotal,
-          label: `Week ${weekCounter}`, // X-axis label: W1, W2, etc.
-        });
-        currentWeekTotal = 0; // Reset for next week
-        weekCounter++;
-      }
-    });
-
-    return weeklyData;
-  };
-
-  // Use it like this:
-  const formattedWeeklyData = getWeeklyData(DAILY_OCTOBER_DATA);
-
-  const graphData = useMemo(() => {
-    return selectedTimeRange === "daily" ? formattedData : formattedWeeklyData;
-  }, [selectedTimeRange, formattedData, formattedWeeklyData]);
 
   return (
     <View style={styles.graphContainer}>

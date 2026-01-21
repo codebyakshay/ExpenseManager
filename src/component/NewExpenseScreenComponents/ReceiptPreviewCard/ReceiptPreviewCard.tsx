@@ -26,7 +26,7 @@ export default function ReceiptPreviewCard({
   async function launchDocScanner() {
     try {
       const options: any = {
-        quality: 0.9,
+        quality: 0.7,
         maxNumDocuments: 1, // Only 1 receipt
         includeBase64: false,
       };

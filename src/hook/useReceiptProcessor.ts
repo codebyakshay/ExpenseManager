@@ -38,13 +38,13 @@ export function useReceiptProcessor() {
 
         // 2️⃣ Check internet
         const online = await hasInternet();
-        // if (!online) {
-        //   return null;
-        // }
-
-        if (online) {
+        if (!online) {
           return null;
         }
+
+        // if (online) {
+        //   return null;
+        // }
 
         // 3️⃣ Run AI
         setStage("ai");

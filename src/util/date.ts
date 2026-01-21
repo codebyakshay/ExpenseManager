@@ -55,3 +55,26 @@ export function getMonthNameFromNumber(monthNumber: number): string {
     MONTH.find((m) => m.value === monthNumber)?.monthName ?? "Invalid month"
   );
 }
+
+export function formatRelativeTime(timestamp: number | null): string {
+  if (!timestamp) return "Never";
+
+  const now = Date.now();
+  const diffInSeconds = Math.floor((now - timestamp) / 1000);
+
+  if (diffInSeconds < 60) {
+    return `${diffInSeconds} seconds ago`;
+  }
+
+  const minutes = diffInSeconds / 60;
+  if (minutes < 60) {
+    return `${minutes.toFixed(1)} minutes ago`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours} hours ago`;
+  }
+
+  return formatTransactionDate(timestamp);
+}

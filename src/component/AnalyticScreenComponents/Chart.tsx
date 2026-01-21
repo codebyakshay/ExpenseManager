@@ -1,9 +1,10 @@
 import { StyleSheet, Text, useColorScheme, View } from "react-native";
 import { useMemo } from "react";
 import { PieChart } from "react-native-gifted-charts";
-import { fs, hp } from "../../constant/RESPONSIVE";
+import { fs, hp, wp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
 import { mapCategoryAnalyticsToPieData } from "../../util/chartMappers";
+import { truncate } from "../../util/string";
 
 export default function Chart({ chartData }: any) {
   const isDark = useColorScheme() === "dark";
@@ -20,7 +21,13 @@ export default function Chart({ chartData }: any) {
           <Text style={[styles.textBwDonutsTextStyle, { fontWeight: "300" }]}>
             Top
           </Text>
-          <Text style={styles.textBwDonutsTextStyle}>{topCategory?.text}</Text>
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={styles.textBwDonutsTextStyle}
+          >
+            {truncate(topCategory?.text, 18)}
+          </Text>
 
           <Text
             style={[
@@ -39,7 +46,7 @@ export default function Chart({ chartData }: any) {
         <PieChart
           // isThreeD
           donut
-          innerRadius={60}
+          innerRadius={70}
           isAnimated
           // showText
           textColor="black"
@@ -63,8 +70,8 @@ const styles = StyleSheet.create({
 
   textBwDonutsContainer: {
     position: "absolute",
-
     zIndex: 1,
+    maxWidth: wp * 0.25,
   },
   textBwDonutsTextStyle: {
     fontSize: fs * 13,

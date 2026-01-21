@@ -1,5 +1,6 @@
-import { useColorScheme, View } from "react-native";
+import { Alert, useColorScheme, View } from "react-native";
 import { useCallback, useEffect, useState } from "react";
+import * as RNFS from "react-native-fs";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { color } from "../../constant/COLOR";
 import { hp } from "../../constant/RESPONSIVE";
@@ -84,7 +85,7 @@ export default function AddExpenseScreen({}: never) {
         const ocrResult = await run({ imageUri, categories });
 
         if (!ocrResult) {
-          console.log("No AI result (offline or OCR failed)");
+          console.error("No AI result (offline or OCR failed)");
           return;
         }
         setExtrectedReceiptData(ocrResult);
@@ -97,8 +98,26 @@ export default function AddExpenseScreen({}: never) {
 
   const handleImageSelected = useCallback(
     async (image: ImageObject) => {
-      setImageData(image);
-      await startScan(image.uri, categoryForAi);
+      try {
+        const stats = await RNFS.stat(image.uri);
+        const fileSizeInMB = stats.size / (1024 * 1024);
+
+        if (fileSizeInMB > 5) {
+          Alert.alert(
+            "Image Too Large",
+            "This image is larger than 5MB. Please capture a lower resolution photo or a clearer receipt.",
+          );
+          return;
+        }
+
+        setImageData(image);
+        await startScan(image.uri, categoryForAi);
+      } catch (error) {
+        console.error("Error checking image size:", error);
+        // Fallback: proceed anyway if stat fails
+        setImageData(image);
+        await startScan(image.uri, categoryForAi);
+      }
     },
     [categoryForAi, startScan],
   );

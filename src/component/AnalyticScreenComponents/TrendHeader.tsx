@@ -5,17 +5,22 @@ import { color } from "../../constant/COLOR";
 import { fs } from "../../constant/RESPONSIVE";
 import TimeRangeSegmentedControl from "./TimeRangeSegmentedControl";
 import { TimeRange } from "../../screen/AnalyticScreen/AnalyticScreen";
+import { useAppStore } from "../../store/useAppStore";
 
 interface TrendHeaderType {
   selectedTimeRange: TimeRange;
   setSelectedTimeRange: Dispatch<SetStateAction<TimeRange>>;
+  totalAmount: number;
 }
 
 export default function TrendHeader({
   selectedTimeRange,
   setSelectedTimeRange,
+  totalAmount,
 }: TrendHeaderType) {
   const isDark = useColorScheme() === "dark";
+
+  const { currencyData } = useAppStore((state) => state);
 
   const lessThanLastMonth = true;
 
@@ -51,7 +56,11 @@ export default function TrendHeader({
             },
           ]}
         >
-          $2,450.00
+          {currencyData?.currencySymb}
+          {totalAmount.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}
         </Text>
       </View>
 

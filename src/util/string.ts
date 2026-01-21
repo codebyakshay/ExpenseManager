@@ -4,7 +4,7 @@ export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function extractFirstName(fullName: string): string | null {
+export function extractFirstName(fullName: string | null): string | null {
   if (!fullName) return null;
 
   // Normalize spacing
@@ -20,4 +20,10 @@ export function extractFirstName(fullName: string): string | null {
   const first = parts.find((p) => p && !blocked.has(p.toLowerCase()));
 
   return first ?? null;
+}
+
+export function truncate(text: string, length: number): string {
+  if (!text) return "";
+  if (text.length <= length) return text;
+  return text.slice(0, length) + "...";
 }

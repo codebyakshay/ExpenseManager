@@ -33,32 +33,33 @@ export default function MonthFilterRow({
   }, [selectedMonth]);
 
   return (
-    <FlatList
-      ref={listRef}
-      data={MONTH}
-      keyExtractor={(item) => item.key.toString()}
-      renderItem={({ item }) => (
-        <MonthFilterChip
-          monthName={item.monthName}
-          value={item.value}
-          selectedMonth={selectedMonth}
-          setSelectedMonth={setSelectedMonth}
-        />
-      )}
-      getItemLayout={(_, index) => ({
-        length: CHIP_WIDTH + CHIP_GAP,
-        offset: (CHIP_WIDTH + CHIP_GAP) * index,
-        index,
-      })}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{
-        gap: sp * 5,
-        paddingVertical: hp * 0.01,
-        paddingHorizontal: wp * 0.01,
-      }}
-      style={{ width: "100%" }}
-    />
+    <View>
+      <FlatList
+        ref={listRef}
+        data={MONTH}
+        keyExtractor={(item) => item.key.toString()}
+        renderItem={({ item }) => (
+          <MonthFilterChip
+            monthName={item.monthName}
+            value={item.value}
+            selectedMonth={selectedMonth}
+            setSelectedMonth={setSelectedMonth}
+          />
+        )}
+        getItemLayout={(_, index) => ({
+          length: CHIP_WIDTH + CHIP_GAP,
+          offset: (CHIP_WIDTH + CHIP_GAP) * index,
+          index,
+        })}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          gap: sp * 5,
+          paddingVertical: hp * 0.01,
+          paddingHorizontal: wp * 0.01,
+        }}
+      />
+    </View>
   );
 }
 

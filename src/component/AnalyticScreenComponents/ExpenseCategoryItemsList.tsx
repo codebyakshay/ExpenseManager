@@ -8,7 +8,7 @@ export default function ExpenseCategoryItemsList({ topCategories }: any) {
     <View style={{ gap: 10, marginVertical: hp * 0.005 }}>
       {topCategories?.map((item: any, index: number) => (
         <ExpenseCategoryItem
-          key={item.category_id + index}
+          key={`cat-${item.category_id}-${index}`}
           IconName={item?.category_icon_name}
           IconColor={item?.category_color}
           categoryName={item?.category_name}

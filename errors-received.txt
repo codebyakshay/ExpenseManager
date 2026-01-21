@@ -1,0 +1,99 @@
+TypeError: SQLite.enablePromise is not a function (it is undefined)
+    at anonymous (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:132227:23)
+    at loadModuleImplementation (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:275:14)
+    at guardedLoadModule (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:175:47)
+    at metroRequire (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:96:92)
+    at ?anon_0_ (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:305702:37)
+    at next (native)
+    at asyncGeneratorStep (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23017:19)
+    at _next (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23031:29)
+    at anonymous (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23036:14)
+    at tryCallTwo (address at InternalBytecode.js:1:1222)
+    at doResolve (address at InternalBytecode.js:1:2541)
+    at Promise (address at InternalBytecode.js:1:1318)
+    at anonymous (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23028:25)
+    at apply (native)
+    at _initDatabase (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:305745:31)
+    at apply (native)
+    at initDatabase (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:305698:31)
+    at ?anon_0_ (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:98631:83)
+    at next (native)
+    at asyncGeneratorStep (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23017:19)
+    at _next (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23031:29)
+    at anonymous (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23036:14)
+    at tryCallTwo (address at InternalBytecode.js:1:1222)
+    at doResolve (address at InternalBytecode.js:1:2541)
+    at Promise (address at InternalBytecode.js:1:1318)
+    at anonymous (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23028:25)
+    at anonymous (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:98633:9)
+    at reactStackBottomFrame (http://192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:869
+anonymous @ console.js:661
+overrideMethod @ backend.js:17416
+reactConsoleErrorHandler @ ExceptionsManager.js:184
+anonymous @ setUpDeveloperTools.js:42
+reportException @ ExceptionsManager.js:108
+handleException @ ExceptionsManager.js:173
+handleError @ setUpErrorHandling.js:25
+reportFatalError @ error-guard.js:49
+guardedLoadModule @ require.js:185
+metroRequire @ require.js:98
+?anon_0_ @ schema.ts:4
+asyncGeneratorStep @ asyncToGenerator.js:3
+_next @ asyncToGenerator.js:17
+anonymous @ asyncToGenerator.js:22
+anonymous @ asyncToGenerator.js:14
+_initDatabase @ schema.ts:50
+initDatabase @ schema.ts:3
+?anon_0_ @ App.tsx:19
+asyncGeneratorStep @ asyncToGenerator.js:3
+_next @ asyncToGenerator.js:17
+anonymous @ asyncToGenerator.js:22
+anonymous @ asyncToGenerator.js:14
+anonymous @ App.tsx:21
+reactStackBottomFrame @ ReactNativeRenderer-dev.js:16478
+runWithFiberInDEV @ ReactNativeRenderer-dev.js:678
+commitHookEffectListMount @ ReactNativeRenderer-dev.js:9651
+commitHookPassiveMountEffects @ ReactNativeRenderer-dev.js:9772
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11216
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11339
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11209
+recursivelyTraversePassiveMountEffects @ ReactNativeRenderer-dev.js:11190
+commitPassiveMountOnFiber @ ReactNativeRenderer-dev.js:11228
+flushPassiveEffects @ ReactNativeRenderer-dev.js:13025
+anonymous @ ReactNativeRenderer-dev.js:12766

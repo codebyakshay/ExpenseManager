@@ -1,9 +1,16 @@
+import { API_URL } from "@env";
 import { CategoryDataType } from "../types/categoryDataType";
 import { authFetch } from "./apiClient";
 
 type SyncCategoriesResponse = {
   status: "ok" | "error";
   message: string;
+  categories: CategoryDataType[];
+};
+
+export type GetCategoriesResponse = {
+  status: "ok" | "error";
+  total: number;
   categories: CategoryDataType[];
 };
 
@@ -14,16 +21,13 @@ export async function categoriesService(
     throw new Error("No categories provided for sync");
   }
 
-  const response = await authFetch(
-    `http://192.168.29.58:4000/api/categories/add`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ categories }),
+  const response = await authFetch(`${API_URL}/api/categories/add`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({ categories }),
+  });
 
   if (!response.ok) {
     const text = await response.text();
@@ -37,4 +41,17 @@ export async function categoriesService(
   }
 
   return data.categories;
+}
+
+export async function fetchBackendCategories(): Promise<GetCategoriesResponse> {
+  const response = await authFetch(`${API_URL}/api/categories`, {
+    method: "GET",
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Failed to fetch backend categories: ${text}`);
+  }
+
+  return (await response.json()) as GetCategoriesResponse;
 }

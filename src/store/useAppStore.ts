@@ -7,13 +7,18 @@ import {
   UserProfileSetupSliceType,
 } from "./slice/userProfileSetupSlice";
 import mmkvStorage from "./storage";
+import {
+  createTransactionSlice,
+  TransactionSliceType,
+} from "./slice/transactionSlice";
 
-export type AppState = UserProfileSetupSliceType /* & OtherSlices */;
+export type AppState = UserProfileSetupSliceType & TransactionSliceType;
 
 export const useAppStore = create<AppState>()(
   persist(
     (...a) => ({
       ...createUserProfileSetupSlice(...a),
+      ...createTransactionSlice(...a),
     }),
     {
       name: "app-storage",

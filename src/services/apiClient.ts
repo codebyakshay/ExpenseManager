@@ -1,7 +1,6 @@
 // src/services/apiClient.ts
 
 import { mmkv } from "../storage/mmkv";
-import { useAuth } from "../auth/AuthContext";
 
 export async function authFetch(url: string, options: RequestInit = {}) {
   const deviceId = mmkv.getString("device_id");

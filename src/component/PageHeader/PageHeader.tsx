@@ -1,4 +1,5 @@
 import {
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -6,30 +7,25 @@ import {
   View,
 } from "react-native";
 import React from "react";
-import {
-  Bell,
-  BellRing,
-  Cloud,
-  CloudOff,
-  CloudUpload,
-} from "lucide-react-native";
+import { Bell, BellRing, Cloud, CloudOff } from "lucide-react-native";
 import { color } from "../../constant/COLOR";
-import { fs, hp, sp, wp } from "../../constant/RESPONSIVE";
+import { fs, wp } from "../../constant/RESPONSIVE";
+import { useAppStore } from "../../store/useAppStore";
+import { useSyncStatus } from "../../hook/useSyncStatus";
+import { extractFirstName } from "../../util/string";
 
 interface PageHeaderType {
-  username?: string;
-  isCloudSync?: boolean;
   onNotificationPress?: () => void;
   isNewNotificationAvailable?: boolean;
 }
 
 export default function PageHeader({
-  username = "Akshay kumar sinha",
-  isCloudSync = false,
   onNotificationPress = () => {},
   isNewNotificationAvailable = false,
 }: PageHeaderType) {
   const isDark = useColorScheme() === "dark";
+  const { FullName, profilePictureSource } = useAppStore((state) => state);
+  const { isSynced } = useSyncStatus();
 
   return (
     <View style={styles.headerContainer}>
@@ -43,7 +39,16 @@ export default function PageHeader({
                 : color.light.SecondaryBackground,
             },
           ]}
-        ></View>
+        >
+          <Image
+            source={
+              profilePictureSource
+                ? { uri: profilePictureSource as any }
+                : require("../../../assets/images/space.png")
+            }
+            style={styles.avtarImageStyle}
+          />
+        </View>
 
         <View style={styles.userDetails}>
           <Text
@@ -56,7 +61,7 @@ export default function PageHeader({
               },
             ]}
           >
-            Welcome,
+            Welcome
           </Text>
           <Text
             style={[
@@ -68,20 +73,12 @@ export default function PageHeader({
               },
             ]}
           >
-            {username}
+            {extractFirstName(FullName)}
           </Text>
         </View>
       </View>
 
       <View style={styles.rightContainer}>
-        {false && (
-          <CloudUpload
-            color={isDark ? color.dark.Warning : color.light.Warning}
-            strokeWidth={1.5}
-            size={fs * 18}
-          />
-        )}
-
         <View
           style={[
             styles.iconBackgroundCircle,
@@ -92,7 +89,7 @@ export default function PageHeader({
             },
           ]}
         >
-          {isCloudSync ? (
+          {isSynced ? (
             <Cloud
               color={
                 isDark ? color.dark.SuccessSynced : color.light.SuccessSynced
@@ -155,6 +152,14 @@ const styles = StyleSheet.create({
   },
 
   avatarContainer: {
+    height: wp * 0.1,
+    width: wp * 0.1,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 99,
+  },
+
+  avtarImageStyle: {
     height: wp * 0.1,
     width: wp * 0.1,
     justifyContent: "center",
