@@ -86,6 +86,18 @@ export async function processAndUploadImage(transaction: {
   image_uri: string;
   local_transaction_id: string;
 }): Promise<string | null> {
+  if (
+    !transaction.image_uri ||
+    transaction.image_uri === "[object Object]" ||
+    transaction.image_uri.includes("[object Object]")
+  ) {
+    console.warn(
+      `Skipping upload for ${transaction.local_transaction_id}: Invalid image URI`,
+      transaction.image_uri,
+    );
+    return null;
+  }
+
   const stats = await RNFS.stat(transaction.image_uri);
   const fileSize = Number(stats.size);
   const fileName = transaction.image_uri.split("/").pop() || "image.jpg";

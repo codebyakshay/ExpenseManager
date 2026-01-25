@@ -13,6 +13,7 @@ import { fs, wp } from "../../constant/RESPONSIVE";
 import { useAppStore } from "../../store/useAppStore";
 import { useSyncStatus } from "../../hook/useSyncStatus";
 import { extractFirstName } from "../../util/string";
+import { useSafeImageUri } from "../../hook/useSafeImageUri";
 
 interface PageHeaderType {
   onNotificationPress?: () => void;
@@ -25,6 +26,9 @@ export default function PageHeader({
 }: PageHeaderType) {
   const isDark = useColorScheme() === "dark";
   const { FullName, profilePictureSource } = useAppStore((state) => state);
+  const resolvedProfilePictureUri = useSafeImageUri(
+    profilePictureSource as any,
+  );
   const { isSynced } = useSyncStatus();
 
   return (
@@ -42,8 +46,8 @@ export default function PageHeader({
         >
           <Image
             source={
-              profilePictureSource
-                ? { uri: profilePictureSource as any }
+              resolvedProfilePictureUri
+                ? { uri: resolvedProfilePictureUri }
                 : require("../../../assets/images/space.png")
             }
             style={styles.avtarImageStyle}

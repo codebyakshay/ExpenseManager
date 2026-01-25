@@ -204,3 +204,42 @@ export async function getExpensesByMonthOnly(
 
   return rows;
 }
+
+export async function getExpensesByDateRange(
+  startTime: number,
+  endTime: number,
+): Promise<TransactionWithCategory[]> {
+  const db = await openDatabase();
+
+  const [result] = await db.executeSql(
+    `
+    SELECT
+      e.id,
+      e.local_transaction_id,
+      e.vendor_name,
+      e.amount,
+      e.image_uri,
+      e.note,
+      e.transaction_timestamp,
+      e.created_at,
+      e.sync_status,
+      c.id AS category_id,
+      c.category_name,
+      c.category_icon_name,
+      c.category_color
+    FROM expenses e
+    JOIN categories c ON e.category_id = c.id
+    WHERE e.transaction_timestamp BETWEEN ? AND ?
+    ORDER BY e.transaction_timestamp DESC;
+    `,
+    [startTime, endTime],
+  );
+
+  const rows: TransactionWithCategory[] = [];
+
+  for (let i = 0; i < result.rows.length; i++) {
+    rows.push(result.rows.item(i) as TransactionWithCategory);
+  }
+
+  return rows;
+}

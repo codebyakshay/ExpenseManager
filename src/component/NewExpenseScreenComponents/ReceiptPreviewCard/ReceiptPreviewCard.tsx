@@ -12,6 +12,8 @@ import { launchScanner } from "@dariyd/react-native-document-scanner";
 import { styles } from "./styles";
 import { ReceiptPreviewCardType } from "../../../types/receiptPreviewCardType";
 
+import RNFS from "react-native-fs";
+
 type TextExtractStatusType = "pending" | "complete";
 
 export default function ReceiptPreviewCard({
@@ -34,10 +36,33 @@ export default function ReceiptPreviewCard({
       const result = await launchScanner(options);
 
       if (result && result.images && result.images.length > 0) {
-        const cleanReceiptImage = result.images[0];
-        onImageSelected(cleanReceiptImage);
+        // result.images[0] is likely a string URI itself (based on library),
+        // OR it's an object with a uri property.
+        // Let's handle both cases safely.
+        const rawImage = result.images[0];
+        const tempUri = typeof rawImage === "string" ? rawImage : rawImage.uri;
+
+        if (!tempUri) {
+          console.error("Failed to get image URI");
+          return;
+        }
+
+        // 1. Prepare Persistent Path
+        const fileName = `receipt_${Date.now()}.jpg`;
+        const dirPath = `${RNFS.DocumentDirectoryPath}/receipts`;
+        const permPath = `${dirPath}/${fileName}`;
+
+        // 2. Ensure "receipts" Directory Exists
+        await RNFS.mkdir(dirPath);
+
+        // 3. Copy File to Persistent Storage
+        await RNFS.copyFile(tempUri, permPath);
+        console.log("🧾 Receipt moved to persistent storage:", permPath);
+
+        // 4. Update State with Permanent Path
+        onImageSelected({ uri: permPath });
       } else {
-        console.error("User cancelled or no image captured");
+        console.warn("User cancelled or no image captured");
       }
     } catch (error) {
       console.error("Scanner Error:", error);

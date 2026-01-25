@@ -15,24 +15,26 @@ export const styles = StyleSheet.create({
   },
 
   profilePictureContainer: {
-    width: wp * 0.1,
-    height: wp * 0.1,
+    width: wp * 0.13,
+    height: wp * 0.13,
     borderRadius: 99,
   },
   profilePictureImageStyle: {
-    width: wp * 0.12,
-    height: wp * 0.12,
+    width: wp * 0.13,
+    height: wp * 0.13,
     borderRadius: 99,
   },
 
   plusIconForProfilePicture: {
-    width: wp * 0.05,
-    height: wp * 0.05,
+    width: wp * 0.06,
+    height: wp * 0.06,
     borderRadius: 99,
     position: "absolute",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 0.4,
+    right: -wp * 0.01,
+    bottom: -hp * 0.01,
   },
 
   storageSection: {},

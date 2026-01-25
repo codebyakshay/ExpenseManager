@@ -3,6 +3,7 @@ import { color } from "../../constant/COLOR";
 import { fs, hp, sp, wp } from "../../constant/RESPONSIVE";
 import { TrendingDown, TrendingUp } from "lucide-react-native";
 import { styles } from "./styles";
+import { useAppStore } from "../../store/useAppStore";
 
 interface TotalSpendingThisMonthType {
   monthName: string;
@@ -46,6 +47,8 @@ export default function TotalSpendingThisMonth({
     };
   }
 
+  const { currencyData } = useAppStore((state) => state);
+
   return (
     <View style={styles.totalSpendingContainer}>
       <View style={{ justifyContent: "center", alignItems: "center", gap: 5 }}>
@@ -69,7 +72,7 @@ export default function TotalSpendingThisMonth({
             },
           ]}
         >
-          ${amountThisMonth}
+          {currencyData?.currencySymb} {amountThisMonth}
         </Text>
       </View>
 

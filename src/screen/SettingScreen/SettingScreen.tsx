@@ -27,6 +27,7 @@ import { color } from "../../constant/COLOR";
 import { useSyncStatus } from "../../hook/useSyncStatus";
 import { useStorageStatus } from "../../hook/useStorageStatus";
 import { styles } from "./SettingScreen.styles";
+import { useSafeImageUri } from "../../hook/useSafeImageUri";
 
 import MainScreen from "../../component/MainScreen/MainScreen";
 import CustomSwitch from "../../component/CustomSwitch/CustomSwitch";
@@ -47,6 +48,7 @@ export default function SettingScreen() {
     currencyData,
     lastSyncTimestamp,
   } = useAppStore((state) => state);
+  const resolvedProfilePictureUri = useSafeImageUri(profilepicture as any);
   const { isSynced, pendingCount } = useSyncStatus();
   const { forceSync, isSyncing: isCloudSyncing } =
     useBackgroundTransactionSync();
@@ -86,8 +88,12 @@ export default function SettingScreen() {
   }, [isCloudSyncing, pendingCount, forceSync]);
 
   const handleProfileScreenNavigations = useCallback(() => {
-    // navigation.navigate('')
+    navigation.navigate("Profile" as never);
   }, [navigation]);
+
+  const handleExportDataScreenNavigation = useCallback(() => {
+    navigation.navigate("ExportData" as never);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -120,8 +126,8 @@ export default function SettingScreen() {
           >
             <Image
               source={
-                profilepicture
-                  ? { uri: profilepicture as any }
+                resolvedProfilePictureUri
+                  ? { uri: resolvedProfilePictureUri }
                   : require("../../../assets/images/space.png")
               }
               style={[styles.profilePictureImageStyle]}
@@ -132,16 +138,19 @@ export default function SettingScreen() {
                 styles.plusIconForProfilePicture,
                 {
                   backgroundColor: isDark
-                    ? color.dark.CardSurface
-                    : color.light.CardSurface,
+                    ? color.dark.TertiaryBackground
+                    : color.light.TertiaryBackground,
                 },
               ]}
             >
               <Text
                 style={{
                   textAlign: "center",
-                  fontSize: fs * 12,
+                  fontSize: fs * 14,
                   fontWeight: "500",
+                  color: isDark
+                    ? color.dark.PrimaryText
+                    : color.light.PrimaryText,
                 }}
               >
                 +
@@ -309,9 +318,9 @@ export default function SettingScreen() {
           />
         </SettingSection>
 
-        {/* Data Management Section */}
         <SettingSection settingSectionTitle="DATA MANAGEMENT" type="warning">
           <SettingItem
+            onPress={handleExportDataScreenNavigation}
             label="Export Data"
             type="warning"
             leftIcon={

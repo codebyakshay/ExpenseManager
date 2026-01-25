@@ -10,6 +10,7 @@ import React from "react";
 import { fs, hp, sp, wp } from "../../../constant/RESPONSIVE";
 import { color } from "../../../constant/COLOR";
 import { WandSparkles } from "lucide-react-native";
+import { useAppStore } from "../../../store/useAppStore";
 
 interface AmountInputCardType extends TextInputProps {
   label: string;
@@ -25,6 +26,7 @@ export default function AmountInputCard({
   setAmountSpent,
 }: AmountInputCardType) {
   const isDark = useColorScheme() === "dark";
+  const { currencyData } = useAppStore((state) => state);
 
   return (
     <View style={styles.amountInputCardContainer}>
@@ -61,7 +63,7 @@ export default function AmountInputCard({
             },
           ]}
         >
-          $
+          {currencyData ? currencyData.currencySymb : "$"}
         </Text>
 
         <TextInput

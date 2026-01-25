@@ -1,10 +1,12 @@
 import { useState, useCallback } from "react";
 import ImagePicker, { Options } from "react-native-image-crop-picker";
+import RNFS from "react-native-fs";
 
 /**
  * A custom hook to handle image selection and cropping using react-native-image-crop-picker.
  * Provides the selected image path, a function to pick/crop the image, and loading/error states.
  */
+
 export const useImagePicker = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -19,14 +21,12 @@ export const useImagePicker = () => {
         cropperCircleOverlay: true,
         mediaType: "photo",
         compressImageQuality: 0.8,
-        // --- Visual Customizations ---
-        cropperToolbarTitle: "Edit Profile Picture", // Custom Title
-        cropperToolbarColor: "#0A84FF", // Sets toolbar background color
-        cropperToolbarWidgetColor: "#FFFFFF", // Sets toolbar text/icon color
-        cropperActiveWidgetColor: "#0A84FF", // Sets color of active widgets (like rotation)
-        cropperStatusBarColor: "#000000", // Status bar color during cropping
-        hideBottomControls: false, // Set to true for a cleaner look
-        enableRotationGesture: true, // Allow users to rotate image with 2 fingers
+        cropperToolbarTitle: "Edit Profile Picture",
+        cropperToolbarColor: "#0A84FF",
+        cropperToolbarWidgetColor: "#FFFFFF",
+        cropperActiveWidgetColor: "#0A84FF",
+        hideBottomControls: false,
+        enableRotationGesture: true,
       },
     ) => {
       setIsLoading(true);
@@ -34,9 +34,26 @@ export const useImagePicker = () => {
 
       try {
         const image = await ImagePicker.openPicker(options);
-        const uri = image.path;
-        setSelectedImage(uri);
-        return uri;
+        const tempUri = image.path;
+
+        // 1. Prepare Persistent Path
+        const fileName = `profile_${Date.now()}.jpg`;
+        const dirPath = `${RNFS.DocumentDirectoryPath}/images`;
+        const permPath = `${dirPath}/${fileName}`;
+
+        // 2. Ensure Directory Exists
+        await RNFS.mkdir(dirPath);
+
+        // 3. Copy File to Persistent Storage
+        await RNFS.copyFile(tempUri, permPath);
+
+        // 4. Update State with RELATIVE Path
+        // We only store "images/filename.jpg" so it survives container changes
+        const relativePath = `images/${fileName}`;
+
+        console.log("📸 Image moved to persistent storage:", permPath);
+        setSelectedImage(relativePath);
+        return relativePath;
       } catch (err: any) {
         if (err.message?.includes("User cancelled")) {
           // Silent catch for cancellation

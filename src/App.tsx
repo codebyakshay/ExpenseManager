@@ -6,6 +6,7 @@ import { AuthProvider } from "./auth/AuthContext";
 import { initDatabase } from "./storage/schema";
 import { seedLocalCategories } from "./storage/categoryRepo";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { syncAppVersion } from "./util/syncAppVersion";
 import RootNavigation from "./navigation/RootNavigation";
 
 function Bootstrap() {
@@ -13,6 +14,8 @@ function Bootstrap() {
 
   useEffect(() => {
     (async () => {
+      syncAppVersion();
+
       if (!hasKey()) {
         await createKey();
       }

@@ -10,6 +10,7 @@ import MonthFilterRow from "../../component/NewExpenseScreenComponents/MonthFilt
 import PageHeader from "../../component/PageHeader/PageHeader";
 import TotalSpendingThisMonth from "../../component/TotalSpendingThisMonth/TotalSpendingThisMonth";
 import TransactionList from "../../component/TransactionList/TransactionList";
+import { dumpMMKV } from "../../util/debugMmkv";
 
 export default function HomeScreen() {
   useBackgroundTransactionSync();
@@ -25,6 +26,7 @@ export default function HomeScreen() {
     useMonthlySpending(selectedMonth);
   const selectedMonthName = MONTH[selectedMonth - 1]?.monthName ?? "";
 
+  dumpMMKV();
   return (
     <MainScreen>
       <PageHeader />

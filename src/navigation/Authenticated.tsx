@@ -1,9 +1,20 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import HomeScreen from "../screen/HomeScreen/HomeScreen";
 import BottomStack from "./BottomStack";
+import ProfileScreen from "../screen/STACKS/ProfileScreen/ProfileScreen";
+import ExportDataScreen from "../screen/STACKS/ExportDataScreen/ExportDataScreen";
 
 const Stack = createNativeStackNavigator();
 
 export default function Authenticated() {
-  return <BottomStack />;
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
+      <Stack.Screen name="Main" component={BottomStack} />
+      <Stack.Screen name="Profile" component={ProfileScreen} />
+      <Stack.Screen name="ExportData" component={ExportDataScreen} />
+    </Stack.Navigator>
+  );
 }

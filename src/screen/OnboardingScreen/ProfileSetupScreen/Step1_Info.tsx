@@ -19,6 +19,7 @@ import MainScreen from "../../../component/MainScreen/MainScreen";
 import Button from "../../../component/Button/Button";
 import { fs } from "../../../constant/RESPONSIVE";
 import { useImagePicker } from "../../../hook/useImagePicker";
+import { useSafeImageUri } from "../../../hook/useSafeImageUri";
 
 export type GenderOptionType = 1 | 2 | 3;
 const validRegEx = /^[^\\\/&]*$/;
@@ -38,6 +39,7 @@ export default function Step1_Info() {
   >();
 
   const { selectedImage, selectImage } = useImagePicker();
+  const resolvedImageUri = useSafeImageUri(selectedImage);
   const {
     setFullName: setFullNameStore,
     setSelectedGender: setSelectedGenderStore,
@@ -297,8 +299,8 @@ export default function Step1_Info() {
               <Image
                 style={styles.imageStyle}
                 source={
-                  selectedImage
-                    ? { uri: selectedImage }
+                  resolvedImageUri
+                    ? { uri: resolvedImageUri }
                     : require("../../../../assets/images/space.png")
                 }
                 resizeMode="cover"

@@ -78,3 +78,53 @@ export function formatRelativeTime(timestamp: number | null): string {
 
   return formatTransactionDate(timestamp);
 }
+
+export function getDateRangeByOption(optionKey: number): {
+  startTime: number;
+  endTime: number;
+} {
+  const now = new Date();
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  ).getTime();
+
+  switch (optionKey) {
+    case 1: // Yesterday
+      return {
+        startTime: startOfToday - 24 * 60 * 60 * 1000,
+        endTime: startOfToday - 1,
+      };
+    case 2: // Today
+      return {
+        startTime: startOfToday,
+        endTime: now.getTime(),
+      };
+    case 3: // This Week
+      const dayOfWeek = now.getDay(); // 0 is Sunday, 1 is Monday...
+      const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // Assuming Monday is start of week
+      const startOfWeek = new Date(
+        startOfToday - diffToMonday * 24 * 60 * 60 * 1000,
+      ).getTime();
+      return {
+        startTime: startOfWeek,
+        endTime: now.getTime(),
+      };
+    case 4: // This Month
+      const startOfMonth = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        1,
+      ).getTime();
+      return {
+        startTime: startOfMonth,
+        endTime: now.getTime(),
+      };
+    default:
+      return {
+        startTime: startOfToday,
+        endTime: now.getTime(),
+      };
+  }
+}
