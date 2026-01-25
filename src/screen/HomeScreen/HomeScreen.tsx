@@ -26,7 +26,7 @@ export default function HomeScreen() {
     useMonthlySpending(selectedMonth);
   const selectedMonthName = MONTH[selectedMonth - 1]?.monthName ?? "";
 
-  dumpMMKV();
+  // dumpMMKV();
   return (
     <MainScreen>
       <PageHeader />

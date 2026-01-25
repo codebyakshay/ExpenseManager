@@ -1,15 +1,41 @@
 import { useCallback } from "react";
-import { generatePDF } from "react-native-html-to-pdf";
+import RNHTMLtoPDF from "react-native-html-to-pdf";
 import { useAppStore } from "../store/useAppStore";
 import { TransactionWithCategory } from "../types/transactionDataType";
-import { formatTransactionDate } from "../util/date";
+import { formatTransactionDate, MONTHS_SHORT } from "../util/date";
 import { pdfTemplate } from "../util/pdfTemplate";
+
+/**
+ * Formats date range for filename: "12.OCT" or "12.OCT-14.OCT"
+ */
+const formatFilenameDateRange = (startDate: Date, endDate: Date): string => {
+  const startDay = startDate.getDate();
+  const startMonth = MONTHS_SHORT[startDate.getMonth()];
+  const endDay = endDate.getDate();
+  const endMonth = MONTHS_SHORT[endDate.getMonth()];
+
+  // Check if it's the same day
+  if (
+    startDate.getFullYear() === endDate.getFullYear() &&
+    startDate.getMonth() === endDate.getMonth() &&
+    startDate.getDate() === endDate.getDate()
+  ) {
+    return `${startDay}.${startMonth}`;
+  }
+
+  return `${startDay}.${startMonth}-${endDay}.${endMonth}`;
+};
 
 export const useGeneratePdf = () => {
   const { FullName, currencyData } = useAppStore();
 
   const generatePdf = useCallback(
-    async (data: TransactionWithCategory[], reportPeriod: string) => {
+    async (
+      data: TransactionWithCategory[],
+      reportPeriod: string,
+      startDate: Date,
+      endDate: Date,
+    ) => {
       try {
         // 1. Use the embedded HTML template
         let htmlTemplate = pdfTemplate;
@@ -49,14 +75,15 @@ export const useGeneratePdf = () => {
             `${currencySymbol}${totalSpending.toLocaleString()}`,
           );
 
-        // 4. Generate PDF
+        // 4. Generate PDF using old API (v0.12.0)
+        const dateRange = formatFilenameDateRange(startDate, endDate);
         const options = {
           html: finalHtml,
-          fileName: `ExpenseReport_${Date.now()}`,
+          fileName: `ExpenseReport_${dateRange}`,
           directory: "Documents",
         };
 
-        const file = await generatePDF(options);
+        const file = await RNHTMLtoPDF.convert(options);
         console.log("PDF Generated at:", file.filePath);
         return file.filePath;
       } catch (error) {

@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { formatTransactionDate, getDateRangeByOption } from "../util/date";
+import { Alert, Platform } from "react-native";
+import Share from "react-native-share";
+import { formatReportPeriod, getDateRangeByOption } from "../util/date";
 import { getExpensesByDateRange } from "../storage/expenseRepo";
 import { TransactionWithCategory } from "../types/transactionDataType";
 import { useGeneratePdf } from "./useGeneratePdf";
@@ -21,17 +23,37 @@ export const useExportData = () => {
       const data = await getExpensesByDateRange(startTime, endTime);
 
       console.log("data", data);
-
-      console.log("Fetched data for export:", data.length, "records");
       console.log("Export Format Selected:", exportFormatOption);
+
+      // 3. Check if data is empty
+      if (data.length === 0) {
+        Alert.alert(
+          "No Transactions",
+          "No transactions found for the selected date range.",
+          [{ text: "OK" }],
+        );
+        return undefined;
+      }
 
       if (exportFormatOption === 1) {
         // PDF Format
-        const periodString = `${formatTransactionDate(
-          startTime,
-        )} to ${formatTransactionDate(endTime)}`;
-        const filePath = await generatePdf(data, periodString);
-        console.log("Exported PDF to:", filePath);
+        const periodString = formatReportPeriod(startTime, endTime);
+
+        const filePath = await generatePdf(
+          data,
+          periodString,
+          new Date(startTime),
+          new Date(endTime),
+        );
+
+        // 4. Share the PDF so user can choose where to save
+        if (filePath) {
+          await Share.open({
+            url: Platform.OS === "ios" ? filePath : `file://${filePath}`,
+            type: "application/pdf",
+            title: "Expense Report",
+          });
+        }
       }
 
       return data;
@@ -39,7 +61,6 @@ export const useExportData = () => {
       console.error("Export process failed:", error);
       return undefined;
     } finally {
-      setLoading(true); // Keeping it loading or false? Usually false, but following the flow "that far"
       setLoading(false);
     }
   };

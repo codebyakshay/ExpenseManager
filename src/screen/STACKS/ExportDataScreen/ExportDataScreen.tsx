@@ -25,7 +25,6 @@ import { useNavigation } from "@react-navigation/native";
 import CustomSwitch from "../../../component/CustomSwitch/CustomSwitch";
 import Divider from "../../../component/Divider/Divider";
 import Button from "../../../component/Button/Button";
-import { getMonthNameFromNumber } from "../../../util/date";
 import { useExportData } from "../../../hook/useExportData";
 
 const dateSelectOptions = [

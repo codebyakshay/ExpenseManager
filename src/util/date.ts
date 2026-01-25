@@ -2,6 +2,21 @@
 
 import { MONTH } from "../MockData/Months";
 
+export const MONTHS_SHORT = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
+];
+
 export function formatTransactionDate(timestamp: number): string {
   const inputDate = new Date(timestamp);
   const today = new Date();
@@ -127,4 +142,28 @@ export function getDateRangeByOption(optionKey: number): {
         endTime: now.getTime(),
       };
   }
+}
+export function formatReportPeriod(startTime: number, endTime: number): string {
+  const startDate = new Date(startTime);
+  const endDate = new Date(endTime);
+
+  const startDay = startDate.getDate();
+  const startMonth = MONTHS_SHORT[startDate.getMonth()];
+  const startYear = startDate.getFullYear();
+
+  const endDay = endDate.getDate();
+  const endMonth = MONTHS_SHORT[endDate.getMonth()];
+  const endYear = endDate.getFullYear();
+
+  // Same Day: "25.JAN.2026"
+  if (
+    startDay === endDay &&
+    startDate.getMonth() === endDate.getMonth() &&
+    startYear === endYear
+  ) {
+    return `${startDay}.${startMonth}.${startYear}`;
+  }
+
+  // Same Month/Year: "24.JAN - 28.JAN.2026"
+  return `${startDay}.${startMonth} - ${endDay}.${endMonth}.${endYear}`;
 }

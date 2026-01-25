@@ -7,13 +7,17 @@ export const pdfTemplate = `
       * {
         padding: 0;
         margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       body {
         width: 100%;
         font-size: 12px;
+        -webkit-print-color-adjust: exact;
       }
 
       .topContainer {
+        display: -webkit-box;
         display: flex;
         flex-direction: column;
         align-items: flex-end;
@@ -28,17 +32,19 @@ export const pdfTemplate = `
 
       .logoAndReportPeriodContainer {
         width: 100%;
+        display: -webkit-box;
         display: flex;
         flex-direction: row;
-        align-items: center;
+        -webkit-box-pack: justify;
         justify-content: space-between;
+        align-items: center;
       }
 
       .logoContainer {
         height: 50px;
         width: 50px;
-        padding: 10;
-        background-color: #138aec;
+        padding: 10px;
+        background-color: #138aec !important;
         border-radius: 10px;
       }
 
@@ -48,22 +54,25 @@ export const pdfTemplate = `
       }
 
       .logoAndNameWrapper {
+        display: -webkit-box;
         display: flex;
         flex-direction: row;
         align-items: center;
-        gap: 10px;
       }
 
       .comp-name-text-style {
         font-size: 30px;
         color: black;
+        margin-left: 10px;
       }
 
       .reportPeriodDetailContainer {
+        display: -webkit-box;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
         align-items: flex-end;
+        text-align: right;
       }
 
       .reportPeriodTextContainer {
@@ -86,121 +95,108 @@ export const pdfTemplate = `
         font-size: 22px;
         padding: 0;
         margin-top: 10px;
+        color: black;
       }
 
       .divider {
         height: 2px;
         width: 100%;
-        background-color: rgb(160, 160, 160);
+        background-color: rgb(160, 160, 160) !important;
         margin-bottom: 10px;
       }
 
       .mainBody {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-
         padding-left: 20px;
         padding-right: 20px;
       }
 
       .detail-on-spending-container {
+        display: -webkit-box;
         display: flex;
         flex-direction: row;
-        justify-content: space-evenly;
+        -webkit-box-pack: justify;
+        justify-content: space-around;
         align-items: center;
+        width: 100%;
+        margin-bottom: 20px;
       }
       .detail-on-spending-box {
         height: 100px;
-        width: 100px;
+        width: 150px;
         border-radius: 10px;
-        background-color: rgb(188, 188, 188);
+        background-color: #f0f0f0 !important;
+        display: -webkit-box;
         display: flex;
         flex-direction: column;
-
         justify-content: space-between;
-        /* align-items: center; */
-        padding: 10px;
+        padding: 15px;
+        border: 1px solid #ddd;
       }
 
       .spending-box-icon-container {
+        display: -webkit-box;
         display: flex;
         justify-content: center;
         align-items: center;
-
-        height: 30px;
-        width: 30px;
-        border-radius: 99px;
-        background-color: rgba(173, 255, 47, 0.5);
+        height: 35px;
+        width: 35px;
+        border-radius: 50%;
+        background-color: rgba(173, 255, 47, 0.5) !important;
       }
 
       .spending-box-icon-style {
-        height: 18px;
-        width: 18px;
-      }
-
-      .spending-detail {
+        height: 20px;
+        width: 20px;
       }
 
       .spending-detail-label {
-        font-size: 16px;
-        line-height: 85%;
+        font-size: 14px;
         font-weight: 800;
-        padding: 0;
-        margin: 0;
+        margin-top: 10px;
+        color: #555;
       }
       .spending-detail-value {
-        font-size: 14px;
-        font-weight: 400;
-        padding: 0;
+        font-size: 16px;
+        font-weight: 600;
         margin: 5px 0;
+        color: black;
       }
 
-      .transaction-detail-caontainer {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        align-self: center;
-        margin: 50px 0;
+      .transaction-detail-container {
+        width: 100%;
+        margin-top: 30px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
       }
 
       td {
-        padding: 10px 0;
-        text-align: center;
-        font-size: 18px;
-        font-weight: 400;
+        padding: 12px 8px;
+        text-align: left;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
       }
 
       th {
-        font-size: 20px;
+        font-size: 14px;
         font-weight: 600;
-        border: 1px solid grey;
-        background-color: rgba(197, 175, 252, 0.465);
-        border-radius: 12px;
-        line-height: 2;
-        text-align: center;
-        width: 200px;
-      }
-
-      .total-divider-line {
-        height: 2;
-        border: 2px solid black;
-        width: 80%;
-        align-self: center;
+        background-color: #e9ecef !important;
+        padding: 12px 8px;
+        text-align: left;
       }
 
       .total-amount-container {
-        width: 80%;
-        margin: 20px 0;
-
-        display: flex;
-        flex-direction: row;
-        justify-content: end;
+        margin-top: 20px;
+        text-align: right;
+        padding-right: 20px;
       }
 
       .total-amount-container p {
-        font-size: 20px;
-        font-weight: 600;
+        font-size: 22px;
+        font-weight: 800;
+        display: inline-block;
       }
     </style>
   </head>
