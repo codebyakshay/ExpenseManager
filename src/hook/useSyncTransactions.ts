@@ -20,41 +20,56 @@ export function useSyncTransactions() {
       if (isSyncing || pendingTransactions.length === 0) return;
 
       setIsSyncing(true);
+
       let validTransactions: any[] = [];
 
       try {
-        const transactionsToSync = await Promise.all(
-          pendingTransactions.map(async (transaction: any) => {
-            if (
-              !transaction.image_uri ||
-              transaction.image_uri.startsWith("http")
-            ) {
-              return transaction;
+        const CHUNK_SIZE = 2; // Process 2 transactions at a time
+        const processedTransactions: any[] = [];
+
+        for (let i = 0; i < pendingTransactions.length; i += CHUNK_SIZE) {
+          const chunk = pendingTransactions.slice(i, i + CHUNK_SIZE);
+
+          const chunkResults = await Promise.all(
+            chunk.map(async (transaction: any) => {
+              if (
+                !transaction.image_uri ||
+                transaction.image_uri.startsWith("http")
+              ) {
+                return transaction;
+              }
+
+              try {
+                const fileUrl = await processAndUploadImage(transaction);
+
+                // If fileUrl is null, it means it was skipped (e.g., too large)
+                return {
+                  ...transaction,
+                  image_uri: fileUrl || null,
+                };
+              } catch (uploadError) {
+                console.error(
+                  `Upload failed for transaction ${transaction.local_transaction_id}`,
+                  uploadError,
+                );
+
+                // Mark as failed so it can be retried later
+                await markExpensesAsFailed(transaction.local_transaction_id);
+                return null;
+              }
+            }),
+          );
+
+          // Collect successfully processed results from this chunk
+          chunkResults.forEach((res) => {
+            if (res !== null) {
+              processedTransactions.push(res);
             }
+          });
+        }
 
-            try {
-              const fileUrl = await processAndUploadImage(transaction);
-
-              // If fileUrl is null, it means it was skipped (e.g., too large)
-              return {
-                ...transaction,
-                image_uri: fileUrl || null,
-              };
-            } catch (uploadError) {
-              console.error(
-                `Upload failed for transaction ${transaction.local_transaction_id}`,
-                uploadError,
-              );
-
-              // Mark as failed so it can be retried later
-              await markExpensesAsFailed(transaction.local_transaction_id);
-              return null;
-            }
-          }),
-        );
-
-        // Filter out failed transactions (nulls)
-        validTransactions = transactionsToSync.filter((t) => t !== null);
+        // Final valid transactions ready for the sync API
+        validTransactions = processedTransactions;
 
         if (validTransactions.length === 0) {
           setIsSyncing(false);
