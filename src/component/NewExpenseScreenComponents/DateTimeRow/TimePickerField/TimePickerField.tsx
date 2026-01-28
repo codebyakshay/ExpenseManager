@@ -10,7 +10,7 @@ import {
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Dispatch, useEffect, useState } from "react";
 import { color } from "../../../../constant/COLOR";
-import { hp, wp } from "../../../../constant/RESPONSIVE";
+import { fs, hp, wp } from "../../../../constant/RESPONSIVE";
 import Button from "../../../Button/Button";
 import { Clock5 } from "lucide-react-native";
 import { styles } from "./styles";
@@ -75,6 +75,7 @@ export default function TimePickerField({
       >
         <Clock5
           color={isDark ? color.dark.PrimaryBlue : color.light.PrimaryBlue}
+          size={fs * 20}
         />
 
         <Text

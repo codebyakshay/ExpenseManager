@@ -7,9 +7,10 @@ import {
   RefreshControl,
   Alert,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
-import { useState, useCallback, useMemo } from "react";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useCallback, useMemo } from "react";
+import { useNavigation } from "@react-navigation/native";
 import {
   ChevronRight,
   Cloudy,
@@ -40,9 +41,9 @@ import { useBackgroundTransactionSync } from "../../hook/useBackgroundTransactio
 export default function SettingScreen() {
   const navigation = useNavigation();
   const isDark = useColorScheme() == "dark";
-  const [isWifiOnly, setIsWifiOnly] = useState(false);
-  const [isAutoScan, setIsAutoScan] = useState(true);
-
+  const { wifiOnlySync, setWifiOnlySync, autoScan, setAutoScan } = useAppStore(
+    (state) => state,
+  );
   const {
     profilePictureSource: profilepicture,
     currencyData,
@@ -52,9 +53,15 @@ export default function SettingScreen() {
   const { isSynced, pendingCount } = useSyncStatus();
   const { forceSync, isSyncing: isCloudSyncing } =
     useBackgroundTransactionSync();
-
-  const { isLoading, totalStorage, remainingStorage, storageItems, refresh } =
-    useStorageStatus();
+  const {
+    isLoading: isLoadingStorageCard,
+    totalStorage,
+    remainingStorage,
+    storageItems,
+    refresh,
+    error,
+    isOffline,
+  } = useStorageStatus();
 
   const getCurrencyText = () => {
     return currencyData
@@ -95,11 +102,9 @@ export default function SettingScreen() {
     navigation.navigate("ExportData" as never);
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      refresh();
-    }, [refresh]),
-  );
+  useCallback(() => {
+    refresh();
+  }, [refresh]);
 
   return (
     <MainScreen>
@@ -165,24 +170,32 @@ export default function SettingScreen() {
         contentContainerStyle={{ paddingVertical: hp * 0.01 }}
         refreshControl={
           <RefreshControl
-            refreshing={isLoading}
+            refreshing={isLoadingStorageCard}
             onRefresh={refresh}
             tintColor={isDark ? "white" : "black"}
           />
         }
       >
         {/* Storage Section */}
-        <SettingSection settingSectionTitle="STORAGE">
-          <StorageCardWrapper
-            isDark={isDark}
-            isLoading={isLoading}
-            totalStorage={totalStorage}
-            remainingStorage={remainingStorage}
-            storageItems={storageItems}
-          />
-        </SettingSection>
+        <Text
+          style={{
+            color: isDark ? color.dark.PrimaryBlue : color.light.PrimaryBlue,
+            marginBottom: wp * 0.025,
+          }}
+        >
+          Storage
+        </Text>
+        <StorageInfoCard
+          totalStorage={totalStorage}
+          remainingStorage={remainingStorage}
+          storageData={storageItems}
+          isOffline={isOffline}
+          error={error}
+          isLoading={isLoadingStorageCard}
+        />
 
         {/* Sync & Cloud Section */}
+
         <SettingSection settingSectionTitle="SYNC & CLOUD">
           <SettingItem
             label="Sync status"
@@ -237,8 +250,8 @@ export default function SettingScreen() {
             }
             rightComponent={
               <CustomSwitch
-                value={isWifiOnly}
-                onValueChange={setIsWifiOnly}
+                value={wifiOnlySync}
+                onValueChange={setWifiOnlySync}
                 activeColor={
                   isDark ? color.dark.IconPrimary : color.light.IconPrimary
                 }
@@ -247,6 +260,7 @@ export default function SettingScreen() {
           />
 
           <SettingItem
+            isDisabled={isCloudSyncing}
             onPress={handleForceCloudSync}
             label="Force Cloud Sync"
             leftIcon={
@@ -258,7 +272,21 @@ export default function SettingScreen() {
                 strokeWidth={1.5}
               />
             }
-            rightComponent={renderChevron()}
+            rightComponent={
+              isCloudSyncing ? (
+                <>
+                  <ActivityIndicator
+                    style={{ width: wp * 0.03, height: wp * 0.03 }}
+                    size={"small"}
+                    color={
+                      isDark ? color.dark.IconPrimary : color.light.IconPrimary
+                    }
+                  />
+                </>
+              ) : (
+                renderChevron()
+              )
+            }
           />
         </SettingSection>
 
@@ -278,8 +306,8 @@ export default function SettingScreen() {
             }
             rightComponent={
               <CustomSwitch
-                value={isAutoScan}
-                onValueChange={setIsAutoScan}
+                value={autoScan}
+                onValueChange={setAutoScan}
                 activeColor={
                   isDark ? color.dark.SuccessSynced : color.light.SuccessSynced
                 }
@@ -379,37 +407,3 @@ export default function SettingScreen() {
     </MainScreen>
   );
 }
-
-const StorageCardWrapper = ({
-  isDark,
-  isLoading,
-  totalStorage,
-  remainingStorage,
-  storageItems,
-}: {
-  isDark: boolean;
-  isLoading: boolean;
-  totalStorage: string;
-  remainingStorage: string;
-  storageItems: any[];
-}) => {
-  if (isLoading) {
-    return (
-      <View
-        style={{ height: 100, justifyContent: "center", alignItems: "center" }}
-      >
-        <Text style={{ color: isDark ? "white" : "black" }}>
-          Loading Storage...
-        </Text>
-      </View>
-    );
-  }
-
-  return (
-    <StorageInfoCard
-      totalStorage={totalStorage}
-      remainingStorage={remainingStorage}
-      storageData={storageItems}
-    />
-  );
-};

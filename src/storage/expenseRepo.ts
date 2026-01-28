@@ -64,7 +64,8 @@ export async function getExpenses(
     c.id AS category_id,
     c.category_name,
     c.category_icon_name,
-    c.category_color
+    c.category_color,
+    c.category_color_light
   FROM expenses e
   JOIN categories c ON e.category_id = c.id
   ORDER BY e.transaction_timestamp DESC
@@ -187,7 +188,8 @@ export async function getExpensesByMonthOnly(
       c.id AS category_id,
       c.category_name,
       c.category_icon_name,
-      c.category_color
+      c.category_color,
+      c.category_color_light
     FROM expenses e
     JOIN categories c ON e.category_id = c.id
     WHERE strftime('%m', e.transaction_timestamp / 1000, 'unixepoch') = ?
@@ -226,7 +228,8 @@ export async function getExpensesByDateRange(
       c.id AS category_id,
       c.category_name,
       c.category_icon_name,
-      c.category_color
+      c.category_color,
+      c.category_color_light
     FROM expenses e
     JOIN categories c ON e.category_id = c.id
     WHERE e.transaction_timestamp BETWEEN ? AND ?
@@ -242,4 +245,40 @@ export async function getExpensesByDateRange(
   }
 
   return rows;
+}
+
+export async function getExpenseById(
+  id: number,
+): Promise<TransactionWithCategory | null> {
+  const db = await openDatabase();
+
+  const [result] = await db.executeSql(
+    `
+    SELECT
+      e.id,
+      e.local_transaction_id,
+      e.vendor_name,
+      e.amount,
+      e.image_uri,
+      e.note,
+      e.transaction_timestamp,
+      e.created_at,
+      e.sync_status,
+      c.id AS category_id,
+      c.category_name,
+      c.category_icon_name,
+      c.category_color,
+      c.category_color_light
+    FROM expenses e
+    JOIN categories c ON e.category_id = c.id
+    WHERE e.id = ?;
+    `,
+    [id],
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return result.rows.item(0) as TransactionWithCategory;
 }

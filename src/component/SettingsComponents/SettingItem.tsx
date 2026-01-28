@@ -18,6 +18,7 @@ interface SettingIconType {
   labelColor?: string;
   type?: SettingSectionColorType;
   onPress?: () => void;
+  isDisabled?: boolean;
 }
 
 export default function SettingItem({
@@ -27,6 +28,7 @@ export default function SettingItem({
   labelColor,
   type = "default",
   onPress = () => {},
+  isDisabled = false,
 }: SettingIconType) {
   const isDark = useColorScheme() == "dark";
 
@@ -48,7 +50,7 @@ export default function SettingItem({
   const internalLabelColor = getLabelColor();
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={1}>
+    <TouchableOpacity onPress={onPress} activeOpacity={1} disabled={isDisabled}>
       <View style={styles.settingItem}>
         <View style={styles.leftSection}>
           <View style={[styles.leftIconContainer]}>{leftIcon}</View>

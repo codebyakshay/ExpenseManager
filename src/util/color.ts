@@ -1,9 +1,11 @@
+import { ColorValue } from "react-native";
+
 /**
  * Converts hex color to rgba with alpha derived from percentage
  * @param hex - Hex color string ("#ffffff" or "ffffff")
  * @param percent - Alpha percentage (0–100)
  */
-export function hexToRgbaFromPercent(hex: string, percent: number): string {
+export function hexToRgbaFromPercent(hex: string, percent: number): ColorValue {
   // Clamp percent to 0–100
   const safePercent = Math.max(0, Math.min(100, percent));
   const alpha = safePercent / 100;

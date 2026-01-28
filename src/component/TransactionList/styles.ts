@@ -27,9 +27,9 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
   categoryIconContainer: {
-    width: wp * 0.11,
-    height: wp * 0.11,
-    borderRadius: sp * 4,
+    width: wp * 0.1,
+    height: wp * 0.1,
+    borderRadius: sp * 3,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
@@ -54,6 +54,7 @@ export const styles = StyleSheet.create({
 
   timeTextStyle: {
     fontWeight: "500",
+    fontSize: fs * 12,
   },
 
   TransactionAmountAndStatusContainer: {

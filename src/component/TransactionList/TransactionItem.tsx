@@ -1,4 +1,4 @@
-import { Text, useColorScheme, View } from "react-native";
+import { Text, TouchableOpacity, useColorScheme, View } from "react-native";
 import { styles } from "./styles";
 import { color } from "../../constant/COLOR";
 import { TransactionWithCategory } from "../../types/transactionDataType";
@@ -8,6 +8,8 @@ import { CATEGORY_ICONS } from "../../constant/CATEGORYICONS";
 import { CircleCheck, Clock, TriangleAlert } from "lucide-react-native";
 import { fs } from "../../constant/RESPONSIVE";
 import { capitalize, truncate } from "../../util/string";
+import { useAppStore } from "../../store/useAppStore";
+import { useNavigation } from "@react-navigation/native";
 
 type SyncStatus = "synced" | "pending" | "failed";
 
@@ -19,10 +21,13 @@ export default function TransactionItem({
   amount,
   category_name,
   category_color,
+  category_color_light,
   category_icon_name,
   transaction_timestamp,
   sync_status,
 }: TransactionWithCategory) {
+  const navigation = useNavigation<any>();
+  const { currencyData } = useAppStore((state) => state);
   const isDark = useColorScheme() === "dark";
 
   const Icon = CATEGORY_ICONS[category_icon_name];
@@ -69,7 +74,10 @@ export default function TransactionItem({
     : color.light.SecondaryText;
 
   return (
-    <View
+    <TouchableOpacity
+      onPress={() =>
+        navigation.navigate("Transaction Detail", { transactionId: id })
+      }
       style={[
         styles.itemContainer,
         {
@@ -84,16 +92,22 @@ export default function TransactionItem({
           style={[
             styles.categoryIconContainer,
             {
-              backgroundColor: hexToRgbaFromPercent(category_color, 20),
-              borderColor: hexToRgbaFromPercent(category_color, 50),
+              backgroundColor: hexToRgbaFromPercent(category_color, 25),
+              borderColor: hexToRgbaFromPercent(category_color, 80),
             },
           ]}
         >
-          {<Icon color={category_color} />}
+          {
+            <Icon
+              color={isDark ? category_color : category_color_light}
+              size={fs * 18}
+            />
+          }
         </View>
+
         <View style={styles.TransactionDetailContainer}>
           <Text style={[styles.itemTextStyle, { color: primaryTextColor }]}>
-            {vendor_name}
+            {truncate(vendor_name, 18)}
           </Text>
           <View style={styles.timeAndCategoryContainer}>
             <Text style={[styles.timeTextStyle, { color: secondaryTextColor }]}>
@@ -103,7 +117,7 @@ export default function TransactionItem({
               &bull;
             </Text>
             <Text style={[styles.timeTextStyle, { color: secondaryTextColor }]}>
-              {truncate(category_name, 12)}
+              {truncate(category_name, 16)}
             </Text>
           </View>
         </View>
@@ -114,7 +128,8 @@ export default function TransactionItem({
           <Text
             style={[styles.itemAmountTextStyle, { color: primaryTextColor }]}
           >
-            ${amount}
+            {currencyData ? currencyData.currencySymb : "$"}
+            {amount}
           </Text>
         </View>
         <View style={styles.statusContainer}>
@@ -124,6 +139,6 @@ export default function TransactionItem({
           {getTransactionStatusIcon(sync_status, statusColor)}
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }

@@ -50,8 +50,6 @@ export const useImagePicker = () => {
         // 4. Update State with RELATIVE Path
         // We only store "images/filename.jpg" so it survives container changes
         const relativePath = `images/${fileName}`;
-
-        console.log("📸 Image moved to persistent storage:", permPath);
         setSelectedImage(relativePath);
         return relativePath;
       } catch (err: any) {

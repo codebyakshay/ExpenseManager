@@ -7,14 +7,7 @@ import {
   View,
 } from "react-native";
 import CategoryChip from "./CategoryChip/CategoryChip";
-import {
-  Dispatch,
-  SetStateAction,
-  useCallback,
-  useEffect,
-  useRef,
-} from "react";
-
+import { useCallback, useEffect, useRef } from "react";
 import { CategoryDataType } from "../../../types/categoryDataType";
 import { fs, hp } from "../../../constant/RESPONSIVE";
 import { color } from "../../../constant/COLOR";
@@ -24,10 +17,11 @@ import { WandSparkles } from "lucide-react-native";
 
 interface CategorySelectorType {
   selectedCategory: number | undefined;
-  setSelectedCategory: Dispatch<SetStateAction<number | undefined>>;
+  setSelectedCategory: (id: number | undefined) => void;
   label: string;
   categoryData: CategoryDataType[];
   isCategoryLoading: boolean;
+
   source: DataSourceType;
 }
 
@@ -54,7 +48,7 @@ export default function CategorySelector({
           listRef.current?.scrollToIndex({
             index,
             animated: true,
-            viewPosition: 0.2, // Center the item
+            viewPosition: 0.2,
           });
         } catch (error) {
           console.warn("Scroll failed:", error);
@@ -131,6 +125,7 @@ export default function CategorySelector({
           horizontal
           ref={listRef}
           data={categoryData}
+          extraData={{ selectedCategory }}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <View>
@@ -138,6 +133,7 @@ export default function CategorySelector({
                 id={item.id}
                 categoryIcon={item.category_icon_name as CategoryIconName}
                 categoryIconColor={item.category_color}
+                categoryIconColorLight={item.category_color_light}
                 categoryName={item.category_name}
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
@@ -146,7 +142,7 @@ export default function CategorySelector({
           )}
           showsHorizontalScrollIndicator={false}
           onScrollToIndexFailed={(info) => {
-            const wait = new Promise((resolve) => setTimeout(resolve, 100));
+            const wait = new Promise((resolve) => setTimeout(resolve, 200));
             wait.then(() => {
               listRef.current?.scrollToIndex({
                 index: info.index,

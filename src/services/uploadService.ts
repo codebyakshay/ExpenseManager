@@ -9,24 +9,32 @@ export type UploadRequestPayload = {
   file_size: number;
 };
 
-export type UploadResponse = {
+export type BatchUploadRequestPayload = {
+  files: UploadRequestPayload[];
+};
+
+export type BatchUploadResult = {
+  local_transaction_id: string;
   upload_url: string;
   fields: Record<string, string>;
   file_url: string;
-  expires_in: number;
 };
 
-export async function requestUploadUrl(
-  payload: UploadRequestPayload,
-): Promise<UploadResponse> {
-  const res = await authFetch(`${API_URL}/api/uploads/request`, {
+export type BatchUploadResponse = {
+  results: BatchUploadResult[];
+};
+
+export async function requestBatchUploadUrls(
+  payload: BatchUploadRequestPayload,
+): Promise<BatchUploadResponse> {
+  const res = await authFetch(`${API_URL}/api/upload-request`, {
     method: "POST",
     body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message ?? "Failed to get upload URL");
+    throw new Error(err.message ?? "Failed to get batch upload URLs");
   }
 
   return res.json();
@@ -73,63 +81,4 @@ export async function uploadFileToS3(
   }
 
   throw new Error(`S3 Upload failed with status: ${res.status}`);
-}
-
-/**
- * Orchestrates the entire image upload process:
- * 1. Checks file size and mime type
- * 2. Requests a pre-signed S3 URL from the backend
- * 3. Uploads the file to S3
- * 4. Returns the final remote URL
- */
-export async function processAndUploadImage(transaction: {
-  image_uri: string;
-  local_transaction_id: string;
-}): Promise<string | null> {
-  if (
-    !transaction.image_uri ||
-    transaction.image_uri === "[object Object]" ||
-    transaction.image_uri.includes("[object Object]")
-  ) {
-    console.warn(
-      `Skipping upload for ${transaction.local_transaction_id}: Invalid image URI`,
-      transaction.image_uri,
-    );
-    return null;
-  }
-
-  const stats = await RNFS.stat(transaction.image_uri);
-  const fileSize = Number(stats.size);
-  const fileName = transaction.image_uri.split("/").pop() || "image.jpg";
-
-  // Mime type detection
-  const extension = fileName.split(".").pop()?.toLowerCase();
-  let fileType = "image/jpeg";
-  if (extension === "png") fileType = "image/png";
-  else if (extension === "gif") fileType = "image/gif";
-
-  // Client-side size check (5MB limit)
-  if (fileSize > 5 * 1024 * 1024) {
-    console.warn(
-      `Skipping upload for ${transaction.local_transaction_id}: File too large (${fileSize} bytes)`,
-    );
-    return null;
-  }
-
-  // Request Pre-signed URL
-  const { upload_url, fields, file_url } = await requestUploadUrl({
-    local_transaction_id: transaction.local_transaction_id,
-    file_name: fileName,
-    file_type: fileType,
-    file_size: fileSize,
-  });
-
-  // Upload to S3
-  await uploadFileToS3(upload_url, fields, {
-    uri: transaction.image_uri,
-    type: fileType,
-    name: fileName,
-  });
-
-  return file_url;
 }

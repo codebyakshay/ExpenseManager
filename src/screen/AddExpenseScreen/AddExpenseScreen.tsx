@@ -1,6 +1,6 @@
 import { Alert, useColorScheme, View } from "react-native";
 import { useCallback, useEffect, useState } from "react";
-import * as RNFS from "react-native-fs";
+import { useNavigation } from "@react-navigation/native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { color } from "../../constant/COLOR";
 import { hp } from "../../constant/RESPONSIVE";
@@ -10,6 +10,8 @@ import { useCategories } from "../../hook/useCategories";
 import { styles } from "./styles";
 import { useReceiptProcessor } from "../../hook/useReceiptProcessor";
 import { CategoryType, ReceiptAIResult } from "../../hook/useReceiptAi";
+import { FullScreenLoader } from "../../component/FullScreenLoader/FullScreenLoader";
+import { useAppStore } from "../../store/useAppStore";
 
 import MainScreen from "../../component/MainScreen/MainScreen";
 import ReceiptPreviewCard from "../../component/NewExpenseScreenComponents/ReceiptPreviewCard/ReceiptPreviewCard";
@@ -19,12 +21,30 @@ import DateTimeRow from "../../component/NewExpenseScreenComponents/DateTimeRow/
 import CategorySelector from "../../component/NewExpenseScreenComponents/CategorySelector/CategorySelector";
 import NotesInput from "../../component/NewExpenseScreenComponents/NotesInput/NotesInput";
 import Button from "../../component/Button/Button";
-import { FullScreenLoader } from "../../component/FullScreenLoader/FullScreenLoader";
+import * as RNFS from "react-native-fs";
 
 export type DataSourceType = "AI" | "USER" | null;
 
 export default function AddExpenseScreen({}: never) {
+  const navigation = useNavigation();
   const isDark = useColorScheme() === "dark";
+
+  const [imageData, setImageData] = useState<ImageObject | null>(null);
+  const [amountSpent, setAmountSpent] = useState<string | null>("");
+  const [vendorName, setVendorName] = useState<string | null>("");
+  const [vendorSource, setVendorSource] = useState<DataSourceType>(null);
+  const [transactionDateTime, setTransactionDateTime] = useState<Date>(
+    new Date(),
+  );
+  const [selectedCategory, setSelectedCategory] = useState<
+    number | undefined
+  >();
+  const [categorySource, setCategorySource] = useState<DataSourceType>(null);
+  const [note, setNote] = useState<string | undefined>("");
+  const [extrectedReceiptData, setExtrectedReceiptData] =
+    useState<ReceiptAIResult | null>();
+
+  const autoScan = useAppStore((state) => state.autoScan);
   const { run, isRunning, stage } = useReceiptProcessor();
 
   const loaderText =
@@ -34,21 +54,6 @@ export default function AddExpenseScreen({}: never) {
       ? "Analyzing details…"
       : undefined;
 
-  // field local data
-  const [imageData, setImageData] = useState<ImageObject | null>(null);
-  const [amountSpent, setAmountSpent] = useState<string | null>("");
-  const [dataSource, setDataSource] = useState<DataSourceType>(null);
-  const [vendorName, setVendorName] = useState<string | null>("");
-  const [transactionDateTime, setTransactionDateTime] = useState<Date>(
-    new Date(),
-  );
-  const [selectedCategory, setSelectedCategory] = useState<
-    number | undefined
-  >();
-  const [note, setNote] = useState<string | undefined>("");
-  const [extrectedReceiptData, setExtrectedReceiptData] =
-    useState<ReceiptAIResult | null>();
-
   const clearForm = useCallback(() => {
     setImageData(null);
     setAmountSpent("");
@@ -56,6 +61,8 @@ export default function AddExpenseScreen({}: never) {
     setTransactionDateTime(new Date());
     setSelectedCategory(undefined);
     setNote("");
+    setExtrectedReceiptData(null);
+    setVendorSource(null);
   }, []);
 
   // custom hooks
@@ -93,7 +100,7 @@ export default function AddExpenseScreen({}: never) {
         console.error("Error in startScan:", error);
       }
     },
-    [run],
+    [run, autoScan],
   );
 
   const handleImageSelected = useCallback(
@@ -111,27 +118,50 @@ export default function AddExpenseScreen({}: never) {
         }
 
         setImageData(image);
-        await startScan(image.uri, categoryForAi);
+        if (autoScan) {
+          await startScan(image.uri, categoryForAi);
+        }
       } catch (error) {
         console.error("Error checking image size:", error);
         // Fallback: proceed anyway if stat fails
         setImageData(image);
-        await startScan(image.uri, categoryForAi);
+        if (autoScan) {
+          await startScan(image.uri, categoryForAi);
+        }
       }
     },
-    [categoryForAi, startScan],
+    [categoryForAi, startScan, autoScan, navigation],
   );
 
   const handleVendorChange = useCallback(
     (text: string) => {
       setVendorName(text);
 
-      if (dataSource === "AI") {
-        setDataSource("USER");
+      if (vendorSource === "AI") {
+        setVendorSource("USER");
       }
     },
-    [dataSource],
+    [vendorSource],
   );
+
+  const handleCategoryChange = useCallback(
+    (id: number | undefined) => {
+      setSelectedCategory(id);
+
+      if (categorySource === "AI") {
+        setCategorySource("USER");
+      }
+    },
+    [categorySource],
+  );
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("blur", () => {
+      clearForm();
+    });
+
+    return unsubscribe;
+  }, [navigation, clearForm]);
 
   useEffect(() => {
     if (!extrectedReceiptData) return;
@@ -140,11 +170,12 @@ export default function AddExpenseScreen({}: never) {
 
     if (vendor_name) {
       setVendorName(vendor_name);
-      setDataSource("AI");
+      setVendorSource("AI");
     }
 
-    if (typeof category_id === "number") {
-      setSelectedCategory(Number(category_id));
+    if (category_id) {
+      setSelectedCategory(category_id);
+      setCategorySource("AI");
     }
   }, [extrectedReceiptData]);
 
@@ -187,7 +218,7 @@ export default function AddExpenseScreen({}: never) {
                 placeholder="Vendor"
                 vendorName={vendorName}
                 onChangeVendor={handleVendorChange}
-                source={dataSource}
+                source={vendorSource}
               />
             </View>
 
@@ -200,9 +231,9 @@ export default function AddExpenseScreen({}: never) {
               isCategoryLoading={isCategoryLoading}
               categoryData={categoryData}
               selectedCategory={selectedCategory}
-              setSelectedCategory={setSelectedCategory}
+              setSelectedCategory={handleCategoryChange}
               label="Category"
-              source={dataSource}
+              source={categorySource}
             />
 
             <NotesInput

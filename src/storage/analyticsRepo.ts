@@ -29,6 +29,7 @@ export async function getCategoryAnalyticsByMonth(month: number) {
       c.id AS category_id,
       c.category_name,
       c.category_color,
+      c.category_color_light,
       c.category_icon_name,
       SUM(e.amount) AS total_amount,
       COUNT(e.id) AS transaction_count

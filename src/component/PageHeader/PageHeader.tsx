@@ -156,16 +156,16 @@ const styles = StyleSheet.create({
   },
 
   avatarContainer: {
-    height: wp * 0.1,
-    width: wp * 0.1,
+    height: wp * 0.11,
+    width: wp * 0.11,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 99,
   },
 
   avtarImageStyle: {
-    height: wp * 0.1,
-    width: wp * 0.1,
+    height: wp * 0.11,
+    width: wp * 0.11,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 99,

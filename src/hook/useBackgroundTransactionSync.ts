@@ -1,8 +1,10 @@
-// src/hooks/useBackgroundTransactionSync.ts
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect } from "react";
+import { AppState, AppStateStatus } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { getPendingExpenses } from "../storage/expenseRepo";
 import { useSyncTransactions } from "./useSyncTransactions";
+import { useAppStore } from "../store/useAppStore";
+
 import NetInfo from "@react-native-community/netinfo";
 
 // Global cooldown tracker (persists across unmounts)
@@ -10,36 +12,73 @@ let lastGlobalSyncAttempt = 0;
 
 export function useBackgroundTransactionSync() {
   const { sync, isSyncing } = useSyncTransactions();
+  const setSyncSuccess = useAppStore((state) => state.setSyncSuccess);
+  const setSyncFailure = useAppStore((state) => state.setSyncFailure);
+  const nextSyncAttemptTimestamp = useAppStore(
+    (state) => state.nextSyncAttemptTimestamp,
+  );
 
-  const run = useCallback(async () => {
-    try {
-      if (isSyncing) return;
+  const run = useCallback(
+    async (force: boolean = false) => {
+      try {
+        if (isSyncing) return;
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected || !state.isInternetReachable) return;
+        const now = Date.now();
 
-      const pending = await getPendingExpenses();
-      if (pending.length === 0) return;
+        // If not forced, respect backoff and cooldown
+        if (!force) {
+          // BACKOFF CHECK: If we are in a failure cooldown, don't even try.
+          if (now < nextSyncAttemptTimestamp) return;
 
-      lastGlobalSyncAttempt = Date.now();
-      await sync(pending);
-    } catch (err) {
-      console.warn("Manual/Background sync failed", err);
-    }
-  }, [isSyncing, sync]);
+          // GLOBAL COOL DOWN: 10 seconds between any automatic syncs
+          if (now - lastGlobalSyncAttempt < 10000) return;
+        }
 
+        const state = await NetInfo.fetch();
+        if (!state.isConnected || !state.isInternetReachable) return;
+
+        const pending = await getPendingExpenses();
+        if (pending.length === 0) return;
+
+        lastGlobalSyncAttempt = now;
+        await sync(pending);
+
+        // Reset backoff on success
+        setSyncSuccess();
+      } catch (err) {
+        console.error("Manual/Background sync failed", err);
+        // Trigger exponential backoff on any failure
+        setSyncFailure();
+      }
+    },
+    [isSyncing, sync, nextSyncAttemptTimestamp, setSyncSuccess, setSyncFailure],
+  );
+
+  // TRIGGER 1: Screen Focus (e.g. Navigating back to Home)
   useFocusEffect(
     useCallback(() => {
-      // GLOBAL COOL DOWN: 10 seconds for automatic sync
-      const now = Date.now();
-      if (now - lastGlobalSyncAttempt < 10000) return;
-
-      run();
+      run(false);
     }, [run]),
   );
 
+  // TRIGGER 2: App state change (e.g. Minimizing and Re-opening)
+  useEffect(() => {
+    const subscription = AppState.addEventListener(
+      "change",
+      (nextAppState: AppStateStatus) => {
+        if (nextAppState === "active") {
+          run(false);
+        }
+      },
+    );
+
+    return () => {
+      subscription.remove();
+    };
+  }, [run]);
+
   return {
     isSyncing,
-    forceSync: run,
+    forceSync: () => run(true),
   };
 }

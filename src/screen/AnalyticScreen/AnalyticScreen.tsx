@@ -19,10 +19,10 @@ export default function AnalyticScreen() {
   const [selectedTimeRange, setSelectedTimeRange] =
     useState<TimeRange>("weekly");
 
+  const { data: dataForLineGraph, loading: isLoadingLineGraph } =
+    useMonthlyTransactions(selectedMonth);
   const { chartData, topCategories, loading } =
     useCategoryAnalytics(selectedMonth);
-
-  const { data } = useMonthlyTransactions(selectedMonth);
 
   return (
     <MainScreen>
@@ -48,7 +48,8 @@ export default function AnalyticScreen() {
           key="spending-trend-graph"
           selectedTimeRange={selectedTimeRange}
           setSelectedTimeRange={setSelectedTimeRange}
-          data={data}
+          data={dataForLineGraph}
+          loading={isLoadingLineGraph}
         />
 
         <BreakdownSectionChart

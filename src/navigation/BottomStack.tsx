@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+
 import HomeScreen from "../screen/HomeScreen/HomeScreen";
 import AddExpenseScreen from "../screen/AddExpenseScreen/AddExpenseScreen";
 import AnalyticScreen from "../screen/AnalyticScreen/AnalyticScreen";
@@ -29,5 +29,3 @@ export default function BottomStack() {
     </Tab.Navigator>
   );
 }
-
-const styles = StyleSheet.create({});

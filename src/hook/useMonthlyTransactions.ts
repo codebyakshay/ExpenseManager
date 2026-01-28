@@ -1,8 +1,9 @@
-import { useCallback, useState, useRef } from "react";
+import { useCallback, useState, useRef, useEffect } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 
 import { TransactionWithCategory } from "../types/transactionDataType";
 import { getExpensesByMonthOnly } from "../storage/expenseRepo";
+import { useAppStore } from "../store/useAppStore";
 
 const PAGE_SIZE = 20;
 
@@ -12,6 +13,7 @@ export function useMonthlyTransactions(selectedMonth: number) {
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const currentPage = useRef(0);
+  const dataUpdateTicket = useAppStore((state) => state.dataUpdateTicket);
 
   const fetchTransactions = useCallback(
     async (page: number, append = false) => {
@@ -57,6 +59,13 @@ export function useMonthlyTransactions(selectedMonth: number) {
       refresh();
     }, [refresh]),
   );
+
+  // AUTO REFRESH: When background sync updates the database
+  useEffect(() => {
+    if (dataUpdateTicket > 0) {
+      refresh();
+    }
+  }, [dataUpdateTicket, refresh]);
 
   return {
     data,

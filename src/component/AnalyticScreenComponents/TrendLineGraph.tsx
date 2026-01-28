@@ -3,6 +3,7 @@ import { LineChart } from "react-native-gifted-charts";
 import { color } from "../../constant/COLOR";
 import { fs, hp, wp } from "../../constant/RESPONSIVE";
 import { TimeRange } from "../../screen/AnalyticScreen/AnalyticScreen";
+import { useAppStore } from "../../store/useAppStore";
 
 interface TrendLineGraphType {
   selectedTimeRange: TimeRange;
@@ -14,6 +15,7 @@ export default function TrendLineGraph({
   graphData,
 }: TrendLineGraphType) {
   const isDark = useColorScheme() === "dark";
+  const currencyData = useAppStore((state) => state.currencyData);
 
   return (
     <View style={styles.graphContainer}>
@@ -52,7 +54,7 @@ export default function TrendLineGraph({
         }
         rulesType="dashed"
         rulesColor={isDark ? color.dark.BorderSubtle : color.light.BorderSubtle}
-        yAxisLabelPrefix="$"
+        yAxisLabelPrefix={currencyData?.currencySymb || "$"}
         //
 
         // label styles

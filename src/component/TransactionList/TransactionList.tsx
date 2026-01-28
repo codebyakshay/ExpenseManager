@@ -45,11 +45,13 @@ export default function TransactionList({
         )}
         renderItem={({ item }) => (
           <TransactionItem
+            local_transaction_id=""
             id={item.id}
             vendor_name={item.vendor_name}
             amount={item.amount}
             category_name={item.category_name}
             category_color={item.category_color}
+            category_color_light={item.category_color_light}
             category_icon_name={item.category_icon_name}
             transaction_timestamp={item.transaction_timestamp}
             sync_status={item.sync_status}

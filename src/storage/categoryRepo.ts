@@ -18,8 +18,8 @@ export async function createCategory(
 
   const insertQuery = `
     INSERT INTO categories 
-    (category_name, category_icon_name, category_color, created_at)
-    VALUES (?, ?, ?, ?)
+    (category_name, category_icon_name, category_color, category_color_light, created_at)
+    VALUES (?, ?, ?, ?, ?)
   `;
 
   for (const item of categories) {
@@ -27,6 +27,7 @@ export async function createCategory(
       item.category_name,
       item.category_icon_name,
       item.category_color,
+      item.category_color_light,
       Date.now(),
     ]);
   }
@@ -66,7 +67,7 @@ export async function seedLocalCategories() {
 
       if (count > 0) {
         // Database already has data, sync the flag and skip insert
-        console.log(
+        console.warn(
           "Categories already exist in DB. Skipping seed and updating flag.",
         );
         mmkv.set("has_seeded_local", true);

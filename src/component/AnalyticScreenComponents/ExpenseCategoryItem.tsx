@@ -6,6 +6,7 @@ import { color } from "../../constant/COLOR";
 import { hexToRgbaFromPercent } from "../../util/color";
 import { CATEGORY_ICONS, CategoryIconName } from "../../constant/CATEGORYICONS";
 import { truncate } from "../../util/string";
+import { useAppStore } from "../../store/useAppStore";
 
 interface ExpenseCategoryItemType {
   IconName: CategoryIconName; // ✅ NOT string
@@ -25,6 +26,7 @@ export default function ExpenseCategoryItem({
   percentage,
 }: ExpenseCategoryItemType) {
   const isDark = useColorScheme() === "dark";
+  const currencyData = useAppStore((state) => state.currencyData);
   const Icon = CATEGORY_ICONS[IconName];
 
   const getPrimaryTextColor = (isDark: boolean): string => {
@@ -80,7 +82,8 @@ export default function ExpenseCategoryItem({
               { color: getPrimaryTextColor(isDark) },
             ]}
           >
-            ${totalAmount || 0}
+            {currencyData?.currencySymb}
+            {totalAmount || 0}
           </Text>
 
           {/* // percentage of the traction from the total trancation from that month // */}

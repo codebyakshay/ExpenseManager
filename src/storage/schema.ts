@@ -13,9 +13,19 @@ export async function initDatabase() {
       category_name TEXT NOT NULL,
       category_icon_name TEXT,
       category_color TEXT,
+      category_color_light TEXT,
       created_at INTEGER NOT NULL
     );
   `);
+
+  // Migration: Add category_color_light column if it doesn't exist
+  try {
+    await db.executeSql(`
+      ALTER TABLE categories ADD COLUMN category_color_light TEXT;
+    `);
+  } catch (error) {
+    // Column already exists, ignore error
+  }
 
   await db.executeSql(`
     CREATE TABLE IF NOT EXISTS expenses (

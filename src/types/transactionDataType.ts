@@ -9,6 +9,7 @@ export interface TransactionPayloadType {
 
 export interface TransactionWithCategory {
   id: number;
+  local_transaction_id: string;
   vendor_name: string;
   amount: number;
   image_uri?: string | null;
@@ -22,4 +23,5 @@ export interface TransactionWithCategory {
   category_name: string;
   category_icon_name: string;
   category_color: string;
+  category_color_light: string;
 }

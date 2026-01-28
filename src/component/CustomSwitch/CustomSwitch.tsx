@@ -60,7 +60,10 @@ export default function CustomSwitch({
   });
 
   return (
-    <Pressable onPress={() => onValueChange(!value)}>
+    <Pressable
+      onPress={() => onValueChange(!value)}
+      hitSlop={{ top: 15, right: 15, bottom: 15, left: 15 }}
+    >
       <Animated.View style={[styles.track, trackStyle]}>
         <Animated.View style={[styles.thumb, thumbStyle]} />
       </Animated.View>

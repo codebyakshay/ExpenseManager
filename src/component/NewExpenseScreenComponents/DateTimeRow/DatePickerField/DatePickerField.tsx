@@ -67,6 +67,7 @@ export default function DatePickerField({
       >
         <CalendarMinus2
           color={isDark ? color.dark.PrimaryBlue : color.light.PrimaryBlue}
+          size={fs * 20}
         />
 
         <Text

@@ -29,7 +29,6 @@ export function dumpMMKV() {
       dump[key] = null;
     });
 
-    console.log("🧠 MMKV DUMP ↓↓↓");
     console.table(dump);
 
     return dump;

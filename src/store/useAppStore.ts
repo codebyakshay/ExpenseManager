@@ -11,14 +11,18 @@ import {
   createTransactionSlice,
   TransactionSliceType,
 } from "./slice/transactionSlice";
+import { createAppSlice, AppSliceType } from "./slice/appSlice";
 
-export type AppState = UserProfileSetupSliceType & TransactionSliceType;
+export type AppState = UserProfileSetupSliceType &
+  TransactionSliceType &
+  AppSliceType;
 
 export const useAppStore = create<AppState>()(
   persist(
     (...a) => ({
       ...createUserProfileSetupSlice(...a),
       ...createTransactionSlice(...a),
+      ...createAppSlice(...a),
     }),
     {
       name: "app-storage",

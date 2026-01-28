@@ -13,6 +13,7 @@ import { styles } from "./styles";
 import { ReceiptPreviewCardType } from "../../../types/receiptPreviewCardType";
 
 import RNFS from "react-native-fs";
+import { useAppStore } from "../../../store/useAppStore";
 
 type TextExtractStatusType = "pending" | "complete";
 
@@ -22,7 +23,7 @@ export default function ReceiptPreviewCard({
   textExtractStatus,
 }: ReceiptPreviewCardType) {
   //
-
+  const autoScan = useAppStore((state) => state.autoScan);
   const isDark = useColorScheme() === "dark";
 
   async function launchDocScanner() {
@@ -57,7 +58,6 @@ export default function ReceiptPreviewCard({
 
         // 3. Copy File to Persistent Storage
         await RNFS.copyFile(tempUri, permPath);
-        console.log("🧾 Receipt moved to persistent storage:", permPath);
 
         // 4. Update State with Permanent Path
         onImageSelected({ uri: permPath });
@@ -78,6 +78,8 @@ export default function ReceiptPreviewCard({
       return status === "complete"
         ? color.dark.SuccessSynced
         : color.dark.Warning;
+    } else if (!autoScan) {
+      return isDark ? color.dark.Error : color.light.Error;
     }
 
     return status === "complete"
@@ -127,8 +129,11 @@ export default function ReceiptPreviewCard({
                   fontWeight: "600",
                 }}
               >
-                Data{" "}
-                {textExtractStatus === "pending" ? "Extracting" : "Extracted"}
+                {!autoScan
+                  ? "Auto Scan Off"
+                  : textExtractStatus === "pending"
+                  ? "Data Extracting"
+                  : "Data Extracted"}
               </Text>
             </View>
           )}

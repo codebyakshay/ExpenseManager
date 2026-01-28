@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   progressBarTrack: {
     width: "100%",
     height: hp * 0.012,
-    borderRadius: sp * 2,
+    borderRadius: 99,
     flexDirection: "row",
     overflow: "hidden",
   },

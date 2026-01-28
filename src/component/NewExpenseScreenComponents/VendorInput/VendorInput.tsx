@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { color } from "../../../constant/COLOR";
 import { fs, hp, sp, wp } from "../../../constant/RESPONSIVE";
-import { ShoppingCart, Store, WandSparkles, X } from "lucide-react-native";
+import { Store, WandSparkles } from "lucide-react-native";
 import { DataSourceType } from "../../../screen/AddExpenseScreen/AddExpenseScreen";
 
 interface VendorInputType {
@@ -53,8 +53,9 @@ export default function VendorInput({
           },
         ]}
       >
-        <ShoppingCart
+        <Store
           color={isDark ? color.dark.Warning : color.light.Warning}
+          size={fs * 20}
         />
 
         <TextInput

@@ -22,11 +22,12 @@ export default function HomeScreen() {
     loadMore,
     isFetchingMore,
   } = useMonthlyTransactions(selectedMonth);
+
   const { currentMonthTotal, previousMonthTotal } =
     useMonthlySpending(selectedMonth);
+
   const selectedMonthName = MONTH[selectedMonth - 1]?.monthName ?? "";
 
-  // dumpMMKV();
   return (
     <MainScreen>
       <PageHeader />

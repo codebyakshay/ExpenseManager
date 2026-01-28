@@ -6,8 +6,12 @@ import {
 } from "../storage/expenseRepo";
 import { TransactionWithCategory } from "../types/transactionDataType";
 import { syncTransactions } from "../services/syncTransactionService";
-import { processAndUploadImage } from "../services/uploadService";
+import {
+  requestBatchUploadUrls,
+  uploadFileToS3,
+} from "../services/uploadService";
 import { useAppStore } from "../store/useAppStore";
+import RNFS from "react-native-fs";
 
 export function useSyncTransactions() {
   const [isSyncing, setIsSyncing] = useState(false);
@@ -24,7 +28,46 @@ export function useSyncTransactions() {
       let validTransactions: any[] = [];
 
       try {
-        const CHUNK_SIZE = 2; // Process 2 transactions at a time
+        // --- PHASE 1: Collect local files needing S3 upload ---
+        const filesToRequest: any[] = [];
+        for (const t of pendingTransactions) {
+          if (t.image_uri && !t.image_uri.startsWith("http")) {
+            try {
+              const stats = await RNFS.stat(t.image_uri);
+              const fileName = t.image_uri.split("/").pop() || "image.jpg";
+              const extension = fileName.split(".").pop()?.toLowerCase();
+              let fileType = "image/jpeg";
+              if (extension === "png") fileType = "image/png";
+              else if (extension === "gif") fileType = "image/gif";
+
+              if (Number(stats.size) <= 5 * 1024 * 1024) {
+                filesToRequest.push({
+                  local_transaction_id: t.local_transaction_id,
+                  file_name: fileName,
+                  file_type: fileType,
+                  file_size: Number(stats.size),
+                });
+              }
+            } catch (err) {
+              console.error("Failed to get stats for", t.image_uri, err);
+            }
+          }
+        }
+
+        // --- PHASE 2: Request batch pre-signed URLs from backend ---
+        const lookupMap: Record<string, any> = {};
+
+        if (filesToRequest.length > 0) {
+          const { results } = await requestBatchUploadUrls({
+            files: filesToRequest,
+          });
+          results.forEach((res) => {
+            lookupMap[res.local_transaction_id] = res;
+          });
+        }
+
+        // --- PHASE 3: Upload files to S3 in chunks ---
+        const CHUNK_SIZE = 5;
         const processedTransactions: any[] = [];
 
         for (let i = 0; i < pendingTransactions.length; i += CHUNK_SIZE) {
@@ -32,43 +75,48 @@ export function useSyncTransactions() {
 
           const chunkResults = await Promise.all(
             chunk.map(async (transaction: any) => {
-              if (
-                !transaction.image_uri ||
-                transaction.image_uri.startsWith("http")
-              ) {
+              const batchData = lookupMap[transaction.local_transaction_id];
+
+              if (!batchData) {
+                // LOGIC FIX: If it's a local file but we have no batchData (skipped size check in Phase 1)
+                // we MUST nullify the URI so the backend doesn't try to read a local path.
+                if (
+                  transaction.image_uri &&
+                  !transaction.image_uri.startsWith("http")
+                ) {
+                  return { ...transaction, image_uri: null };
+                }
                 return transaction;
               }
 
               try {
-                const fileUrl = await processAndUploadImage(transaction);
+                // Perform the actual S3 upload
+                await uploadFileToS3(batchData.upload_url, batchData.fields, {
+                  uri: transaction.image_uri,
+                  type: batchData.file_type || "image/jpeg", // fallback if not in response
+                  name: transaction.image_uri.split("/").pop() || "image.jpg",
+                });
 
-                // If fileUrl is null, it means it was skipped (e.g., too large)
                 return {
                   ...transaction,
-                  image_uri: fileUrl || null,
+                  image_uri: batchData.file_url,
                 };
               } catch (uploadError) {
                 console.error(
                   `Upload failed for transaction ${transaction.local_transaction_id}`,
                   uploadError,
                 );
-
-                // Mark as failed so it can be retried later
                 await markExpensesAsFailed(transaction.local_transaction_id);
                 return null;
               }
             }),
           );
 
-          // Collect successfully processed results from this chunk
           chunkResults.forEach((res) => {
-            if (res !== null) {
-              processedTransactions.push(res);
-            }
+            if (res !== null) processedTransactions.push(res);
           });
         }
 
-        // Final valid transactions ready for the sync API
         validTransactions = processedTransactions;
 
         if (validTransactions.length === 0) {
@@ -85,7 +133,7 @@ export function useSyncTransactions() {
 
         return response;
       } catch (err) {
-        console.warn("Sync failed", err);
+        console.error("Sync failed", err);
         // MARK FAILED: If the main sync request fails, mark these "valid" transactions as failed
         if (validTransactions.length > 0) {
           const idsToMarkFailed = validTransactions.map(

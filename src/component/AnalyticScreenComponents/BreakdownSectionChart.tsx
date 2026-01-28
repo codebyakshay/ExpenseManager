@@ -11,6 +11,7 @@ import { color } from "../../constant/COLOR";
 
 import ExpenseCategoryItemsList from "./ExpenseCategoryItemsList";
 import Chart from "./Chart";
+import { BlurView } from "@react-native-community/blur";
 
 export default function BreakdownSectionChart({
   chartData,
@@ -19,50 +20,96 @@ export default function BreakdownSectionChart({
   const isDark = useColorScheme() === "dark";
 
   return (
-    <View
-      style={[
-        styles.breakdownSectionContainer,
-        {
-          backgroundColor: isDark
-            ? color.dark.TertiaryBackground
-            : color.light.TertiaryBackground,
-        },
-      ]}
-    >
-      <View style={styles.labelAndViewAllBtnContainer}>
-        <Text
+    <>
+      <View>
+        {chartData.length === 0 && (
+          <>
+            <BlurView
+              blurAmount={3}
+              blurType={isDark ? "dark" : "light"}
+              style={{
+                width: "100%",
+                height: "100%",
+                position: "absolute",
+                zIndex: 1,
+                borderRadius: sp * 3,
+              }}
+            />
+
+            <View
+              style={{
+                position: "absolute",
+                zIndex: 2,
+                height: "100%",
+                width: "100%",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <Text
+                style={{
+                  fontWeight: "900",
+                  color: isDark
+                    ? color.dark.PrimaryText
+                    : color.light.PrimaryText,
+
+                  fontSize: fs * 20,
+                }}
+              >
+                No Data Available.
+              </Text>
+            </View>
+          </>
+        )}
+
+        <View
           style={[
-            styles.labelTextStyle,
+            styles.breakdownSectionContainer,
             {
-              color: isDark ? color.dark.PrimaryText : color.light.PrimaryText,
+              backgroundColor: isDark
+                ? color.dark.TertiaryBackground
+                : color.light.TertiaryBackground,
             },
           ]}
         >
-          Expenses by categories
-        </Text>
+          <View style={styles.labelAndViewAllBtnContainer}>
+            <Text
+              style={[
+                styles.labelTextStyle,
+                {
+                  color: isDark
+                    ? color.dark.PrimaryText
+                    : color.light.PrimaryText,
+                },
+              ]}
+            >
+              Expenses by categories
+            </Text>
 
-        <TouchableOpacity
-          hitSlop={{ bottom: 15, top: 15, left: 15, right: 15 }}
-        >
-          <Text
-            style={[
-              styles.viewAllTextStyle,
-              {
-                color: isDark
-                  ? color.dark.SecondaryText
-                  : color.light.SecondaryText,
-              },
-            ]}
-          >
-            {/* VIEW ALL */}
-          </Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              hitSlop={{ bottom: 15, top: 15, left: 15, right: 15 }}
+            >
+              <Text
+                style={[
+                  styles.viewAllTextStyle,
+                  {
+                    color: isDark
+                      ? color.dark.SecondaryText
+                      : color.light.SecondaryText,
+                  },
+                ]}
+              >
+                {/* VIEW ALL */}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <Chart chartData={chartData} />
+
+          <ExpenseCategoryItemsList topCategories={topCategories} />
+        </View>
       </View>
-
-      <Chart chartData={chartData} />
-
-      <ExpenseCategoryItemsList topCategories={topCategories} />
-    </View>
+    </>
   );
 }
 

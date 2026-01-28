@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNetInfo } from "@react-native-community/netinfo";
 import {
   getStorageStatus,
   StorageStatusResponse,
@@ -23,8 +24,14 @@ export function useStorageStatus() {
   const [data, setData] = useState<StorageStatusResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const netInfo = useNetInfo();
+
+  const isOffline = netInfo.isConnected === false;
 
   const fetchStatus = useCallback(async () => {
+    // Don't even try if we know we are offline
+    if (netInfo.isConnected === false) return;
+
     setIsLoading(true);
     setError(null);
     try {
@@ -36,7 +43,7 @@ export function useStorageStatus() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [netInfo.isConnected]);
 
   useEffect(() => {
     fetchStatus();
@@ -59,6 +66,7 @@ export function useStorageStatus() {
 
   return {
     isLoading,
+    isOffline,
     totalLimitBytes: data?.limit_bytes || 0,
     totalStorage,
     remainingStorage,

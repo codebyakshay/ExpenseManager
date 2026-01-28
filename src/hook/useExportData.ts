@@ -22,9 +22,6 @@ export const useExportData = () => {
       // 2. Fetch the data from the repository
       const data = await getExpensesByDateRange(startTime, endTime);
 
-      console.log("data", data);
-      console.log("Export Format Selected:", exportFormatOption);
-
       // 3. Check if data is empty
       if (data.length === 0) {
         Alert.alert(

@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
 
   currencyTextStyle: {
     fontWeight: "500",
-    fontSize: fs * 28,
+    fontSize: fs * 20,
   },
 
   inputBoxFieldStyle: {

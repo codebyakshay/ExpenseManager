@@ -5,7 +5,6 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-import React, { Dispatch, SetStateAction } from "react";
 import { fs, hp, sp, wp } from "../../../../constant/RESPONSIVE";
 import { color } from "../../../../constant/COLOR";
 import { CATEGORY_ICONS } from "../../../../constant/CATEGORYICONS";
@@ -16,9 +15,10 @@ interface CategoryChipType {
   categoryName: string;
   categoryIcon: keyof typeof CATEGORY_ICONS;
   categoryIconColor: string;
+  categoryIconColorLight: string;
 
   selectedCategory: number | undefined;
-  setSelectedCategory: Dispatch<SetStateAction<number | undefined>>;
+  setSelectedCategory: (id: number | undefined) => void;
 }
 
 export default function CategoryChip({
@@ -28,6 +28,7 @@ export default function CategoryChip({
   categoryIconColor,
   selectedCategory,
   setSelectedCategory,
+  categoryIconColorLight,
 }: CategoryChipType) {
   const isDark = useColorScheme() === "dark";
   const Icon = CATEGORY_ICONS[categoryIcon];
@@ -39,12 +40,23 @@ export default function CategoryChip({
         {
           backgroundColor:
             selectedCategory === id
-              ? isDark
-                ? color.dark.PrimaryBlue
-                : color.light.PrimaryBlue
+              ? hexToRgbaFromPercent(
+                  isDark ? categoryIconColor : categoryIconColorLight,
+                  25,
+                )
               : isDark
-              ? color.dark.SecondaryBackground
-              : color.light.SecondaryBackground,
+              ? color.dark.PrimaryBackground
+              : color.light.PrimaryBackground,
+          borderWidth: 1,
+          borderColor:
+            selectedCategory === id
+              ? hexToRgbaFromPercent(
+                  isDark ? categoryIconColor : categoryIconColorLight,
+                  10,
+                )
+              : isDark
+              ? color.dark.BorderSubtle
+              : color.light.BorderSubtle,
         },
       ]}
       onPress={() => setSelectedCategory(id)}
@@ -53,15 +65,27 @@ export default function CategoryChip({
         style={[
           styles.iconContainer,
           {
-            backgroundColor: hexToRgbaFromPercent(categoryIconColor, 10),
+            backgroundColor: hexToRgbaFromPercent(
+              isDark
+                ? color.dark.PrimaryBackground
+                : color.light.PrimaryBackground,
+              100,
+            ),
 
-            borderWidth: 1,
-            borderColor: hexToRgbaFromPercent(categoryIconColor, 30),
+            borderWidth: 0.8,
+            borderColor: hexToRgbaFromPercent(
+              isDark ? categoryIconColor : categoryIconColorLight,
+              80,
+            ),
           },
         ]}
       >
         {Icon && (
-          <Icon size={fs * 15} color={categoryIconColor} strokeWidth={3} />
+          <Icon
+            size={fs * 18}
+            color={isDark ? categoryIconColor : categoryIconColorLight}
+            strokeWidth={3}
+          />
         )}
       </View>
 
@@ -91,7 +115,7 @@ const styles = StyleSheet.create({
   },
 
   iconContainer: {
-    padding: sp * 1.6,
+    padding: sp * 1.8,
     borderRadius: 99,
   },
 
