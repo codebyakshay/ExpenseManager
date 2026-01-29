@@ -1,6 +1,5 @@
 import {
   Image,
-  StyleSheet,
   Text,
   TouchableOpacity,
   useColorScheme,
@@ -9,11 +8,12 @@ import {
 import React from "react";
 import { Bell, BellRing, Cloud, CloudOff } from "lucide-react-native";
 import { color } from "../../constant/COLOR";
-import { fs, wp } from "../../constant/RESPONSIVE";
+import { fs } from "../../constant/RESPONSIVE";
 import { useAppStore } from "../../store/useAppStore";
 import { useSyncStatus } from "../../hook/useSyncStatus";
 import { extractFirstName } from "../../util/string";
 import { useSafeImageUri } from "../../hook/useSafeImageUri";
+import { styles } from "./PageHeader.styles";
 
 interface PageHeaderType {
   onNotificationPress?: () => void;
@@ -25,7 +25,13 @@ export default function PageHeader({
   isNewNotificationAvailable = false,
 }: PageHeaderType) {
   const isDark = useColorScheme() === "dark";
-  const { FullName, profilePictureSource } = useAppStore((state) => state);
+
+  const theme = isDark ? color.dark : color.light;
+  const FullName = useAppStore((state) => state.FullName);
+  const profilePictureSource = useAppStore(
+    (state) => state.profilePictureSource,
+  );
+
   const resolvedProfilePictureUri = useSafeImageUri(
     profilePictureSource as any,
   );
@@ -38,9 +44,7 @@ export default function PageHeader({
           style={[
             styles.avatarContainer,
             {
-              backgroundColor: isDark
-                ? color.dark.SecondaryBackground
-                : color.light.SecondaryBackground,
+              backgroundColor: theme.SecondaryBackground,
             },
           ]}
         >
@@ -59,9 +63,7 @@ export default function PageHeader({
             style={[
               styles.welcomeTextStyle,
               {
-                color: isDark
-                  ? color.dark.PrimaryText
-                  : color.light.PrimaryText,
+                color: theme.PrimaryText,
               },
             ]}
           >
@@ -71,9 +73,7 @@ export default function PageHeader({
             style={[
               styles.usernameTextStyle,
               {
-                color: isDark
-                  ? color.dark.SecondaryText
-                  : color.light.SecondaryText,
+                color: theme.SecondaryText,
               },
             ]}
           >
@@ -87,26 +87,18 @@ export default function PageHeader({
           style={[
             styles.iconBackgroundCircle,
             {
-              backgroundColor: isDark
-                ? color.dark.SecondaryBackground
-                : color.light.SecondaryBackground,
+              backgroundColor: theme.SecondaryBackground,
             },
           ]}
         >
           {isSynced ? (
             <Cloud
-              color={
-                isDark ? color.dark.SuccessSynced : color.light.SuccessSynced
-              }
+              color={theme.SuccessSynced}
               strokeWidth={1.5}
               size={fs * 18}
             />
           ) : (
-            <CloudOff
-              color={isDark ? color.dark.Error : color.light.Error}
-              strokeWidth={1.5}
-              size={fs * 18}
-            />
+            <CloudOff color={theme.Error} strokeWidth={1.5} size={fs * 18} />
           )}
         </View>
 
@@ -115,88 +107,21 @@ export default function PageHeader({
           style={[
             styles.iconBackgroundCircle,
             {
-              backgroundColor: isDark
-                ? color.dark.SecondaryBackground
-                : color.light.SecondaryBackground,
+              backgroundColor: theme.SecondaryBackground,
             },
           ]}
         >
           {isNewNotificationAvailable ? (
             <BellRing
-              color={
-                isDark ? color.dark.SuccessSynced : color.light.SuccessSynced
-              }
+              color={theme.SuccessSynced}
               strokeWidth={1.5}
               size={fs * 18}
             />
           ) : (
-            <Bell
-              color={isDark ? color.dark.PrimaryText : color.light.PrimaryText}
-              strokeWidth={1.5}
-              size={fs * 18}
-            />
+            <Bell color={theme.PrimaryText} strokeWidth={1.5} size={fs * 18} />
           )}
         </TouchableOpacity>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  headerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  userDetailContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-
-  avatarContainer: {
-    height: wp * 0.11,
-    width: wp * 0.11,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 99,
-  },
-
-  avtarImageStyle: {
-    height: wp * 0.11,
-    width: wp * 0.11,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 99,
-  },
-
-  userDetails: {
-    flexDirection: "column",
-  },
-
-  welcomeTextStyle: {
-    fontWeight: "200",
-    fontSize: fs * 16,
-  },
-
-  usernameTextStyle: {
-    fontWeight: "600",
-    fontSize: fs * 18,
-  },
-
-  rightContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 10,
-  },
-
-  iconBackgroundCircle: {
-    height: wp * 0.07,
-    width: wp * 0.07,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 99,
-  },
-});
