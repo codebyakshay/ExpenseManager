@@ -60,7 +60,7 @@ export default function ReceiptPreviewCard({
         await RNFS.copyFile(tempUri, permPath);
 
         // 4. Update State with Permanent Path
-        onImageSelected({ uri: permPath });
+        onImageSelected({ uri: `file://${permPath}` });
       } else {
         console.warn("User cancelled or no image captured");
       }

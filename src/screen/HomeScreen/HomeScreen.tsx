@@ -28,6 +28,8 @@ export default function HomeScreen() {
 
   const selectedMonthName = MONTH[selectedMonth - 1]?.monthName ?? "";
 
+  dumpMMKV();
+
   return (
     <MainScreen>
       <PageHeader />

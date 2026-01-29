@@ -47,11 +47,11 @@ export const useImagePicker = () => {
         // 3. Copy File to Persistent Storage
         await RNFS.copyFile(tempUri, permPath);
 
-        // 4. Update State with RELATIVE Path
-        // We only store "images/filename.jpg" so it survives container changes
-        const relativePath = `images/${fileName}`;
-        setSelectedImage(relativePath);
-        return relativePath;
+        // 4. Update State with ABSOLUTE Path
+        // We still save to permanent storage, but store the full URI for instant rendering
+        const absoluteUri = `file://${permPath}`;
+        setSelectedImage(absoluteUri);
+        return absoluteUri;
       } catch (err: any) {
         if (err.message?.includes("User cancelled")) {
           // Silent catch for cancellation

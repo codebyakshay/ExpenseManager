@@ -55,7 +55,7 @@ export default function CustomBottomTab({ state, navigation }: any) {
 
         return (
           <Pressable
-            hitSlop={{ top: 30, bottom: 30, left: 10, right: 10 }}
+            hitSlop={{ top: 0, bottom: 30, left: 10, right: 10 }}
             key={route.key}
             style={[styles.tab]}
             onPress={() => {

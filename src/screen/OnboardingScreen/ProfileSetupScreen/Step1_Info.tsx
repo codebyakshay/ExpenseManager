@@ -10,16 +10,16 @@ import {
 } from "react-native";
 import React, { useCallback, useState } from "react";
 import CustomProfileSetupScreenHeader from "./CustomProfileSetupScreenHeader";
-import { ChevronLeft, Mars, Venus, VenusAndMars } from "lucide-react-native";
+import { Mars, Venus, VenusAndMars } from "lucide-react-native";
 import { color } from "../../../constant/COLOR";
 import { useNavigation } from "@react-navigation/native";
 import { useAppStore } from "../../../store/useAppStore";
 import { styles } from "./Step1_Info.styles";
-import MainScreen from "../../../component/MainScreen/MainScreen";
-import Button from "../../../component/Button/Button";
 import { fs } from "../../../constant/RESPONSIVE";
 import { useImagePicker } from "../../../hook/useImagePicker";
 import { useSafeImageUri } from "../../../hook/useSafeImageUri";
+import MainScreen from "../../../component/MainScreen/MainScreen";
+import Button from "../../../component/Button/Button";
 
 export type GenderOptionType = 1 | 2 | 3;
 const validRegEx = /^[^\\\/&]*$/;
@@ -59,14 +59,11 @@ export default function Step1_Info() {
       if (!isSkip) {
         setIsStep1Skiped(false);
         if (!fullName || !validRegEx.test(fullName)) {
-          // You might want to add a toast or alert here
           return;
         }
         if (!selectedGender) {
           return;
         }
-        // pickedImage is optional for now based on logic, but checking if it's there
-        // if (!pickedImage) return;
 
         // Save to store
         setFullNameStore(fullName);
