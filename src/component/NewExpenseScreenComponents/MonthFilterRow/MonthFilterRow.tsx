@@ -1,7 +1,7 @@
 import { FlatList, StyleSheet, View } from "react-native";
 import MonthFilterChip from "../MonthFilterChip/MonthFilterChip";
 import { hp, sp, wp } from "../../../constant/RESPONSIVE";
-import { useEffect, useRef } from "react";
+import { memo, useCallback, useEffect, useRef } from "react";
 import { MONTH } from "../../../MockData/Months";
 
 const CHIP_WIDTH = wp * 0.27;
@@ -12,7 +12,7 @@ interface MonthFilterRowType {
   setSelectedMonth: React.Dispatch<React.SetStateAction<number>>;
 }
 
-export default function MonthFilterRow({
+function MonthFilterRow({
   selectedMonth,
   setSelectedMonth,
 }: MonthFilterRowType) {
@@ -32,20 +32,30 @@ export default function MonthFilterRow({
     }
   }, [selectedMonth]);
 
+  const renderItem = useCallback(
+    ({ item }: { item: (typeof MONTH)[number] }) => (
+      <MonthFilterChip
+        monthName={item.monthName}
+        value={item.value}
+        isSelected={selectedMonth === item.value}
+        setSelectedMonth={setSelectedMonth}
+      />
+    ),
+    [selectedMonth, setSelectedMonth],
+  );
+
+  const keyExtractor = useCallback(
+    (item: (typeof MONTH)[number]) => item.key.toString(),
+    [],
+  );
+
   return (
     <View>
       <FlatList
         ref={listRef}
         data={MONTH}
-        keyExtractor={(item) => item.key.toString()}
-        renderItem={({ item }) => (
-          <MonthFilterChip
-            monthName={item.monthName}
-            value={item.value}
-            isSelected={selectedMonth === item.value}
-            setSelectedMonth={setSelectedMonth}
-          />
-        )}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
         getItemLayout={(_, index) => ({
           length: CHIP_WIDTH + CHIP_GAP,
           offset: (CHIP_WIDTH + CHIP_GAP) * index,
@@ -53,14 +63,18 @@ export default function MonthFilterRow({
         })}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          gap: sp * 5,
-          paddingVertical: hp * 0.01,
-          paddingHorizontal: wp * 0.01,
-        }}
+        contentContainerStyle={styles.contentContainerStyle}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({});
+export default memo(MonthFilterRow);
+
+const styles = StyleSheet.create({
+  contentContainerStyle: {
+    gap: sp * 5,
+    paddingVertical: hp * 0.01,
+    paddingHorizontal: wp * 0.01,
+  },
+});
