@@ -1,5 +1,6 @@
 import { Text, TouchableOpacity, useColorScheme, View } from "react-native";
 import { styles } from "./styles";
+import React from "react";
 import { color } from "../../constant/COLOR";
 import { TransactionWithCategory } from "../../types/transactionDataType";
 import { formatTimeFromTimestamp } from "../../util/formatTime";
@@ -15,7 +16,7 @@ type SyncStatus = "synced" | "pending" | "failed";
 
 interface TransactionItem extends TransactionWithCategory {}
 
-export default function TransactionItem({
+const TransactionItem = React.memo(function TransactionItem({
   id,
   vendor_name,
   amount,
@@ -27,7 +28,8 @@ export default function TransactionItem({
   sync_status,
 }: TransactionWithCategory) {
   const navigation = useNavigation<any>();
-  const { currencyData } = useAppStore((state) => state);
+  // OPTIMIZATION: Only subscribe to currencyData, not the whole state
+  const currencyData = useAppStore((state) => state.currencyData);
   const isDark = useColorScheme() === "dark";
 
   const Icon = CATEGORY_ICONS[category_icon_name];
@@ -141,4 +143,6 @@ export default function TransactionItem({
       </View>
     </TouchableOpacity>
   );
-}
+});
+
+export default TransactionItem;

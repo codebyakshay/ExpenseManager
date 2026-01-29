@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TransactionPayloadType } from "../types/transactionDataType";
 import { addExpense } from "../storage/expenseRepo";
 import { ImageObject } from "@dariyd/react-native-document-scanner";
+import { useAppStore } from "../store/useAppStore";
 
 type UseAddTransactionParams = {
   imageData?: ImageObject | null;
@@ -23,6 +24,7 @@ export function useAddTransaction({
   clearForm,
 }: UseAddTransactionParams) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const refreshData = useAppStore((state) => state.refreshData);
 
   const parsedAmount = Number(amountSpent);
 
@@ -76,6 +78,7 @@ export function useAddTransaction({
       };
 
       await addExpense(payload);
+      refreshData();
       clearForm();
     } catch (err) {
       console.warn(err);

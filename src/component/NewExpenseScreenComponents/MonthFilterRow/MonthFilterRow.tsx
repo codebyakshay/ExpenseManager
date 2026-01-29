@@ -42,7 +42,7 @@ export default function MonthFilterRow({
           <MonthFilterChip
             monthName={item.monthName}
             value={item.value}
-            selectedMonth={selectedMonth}
+            isSelected={selectedMonth === item.value}
             setSelectedMonth={setSelectedMonth}
           />
         )}

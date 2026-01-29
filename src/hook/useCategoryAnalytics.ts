@@ -1,31 +1,24 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { getCategoryAnalyticsByMonth } from "../storage/analyticsRepo";
+import { useAppStore } from "../store/useAppStore";
 
 export function useCategoryAnalytics(month: number) {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const dataUpdateTicket = useAppStore((state) => state.dataUpdateTicket);
 
-  useFocusEffect(
-    useCallback(() => {
-      let isActive = true;
+  const load = useCallback(async () => {
+    setLoading(true);
+    const result = await getCategoryAnalyticsByMonth(month);
+    setData(result);
+    setLoading(false);
+  }, [month]);
 
-      async function load() {
-        setLoading(true);
-        const result = await getCategoryAnalyticsByMonth(month);
-        if (isActive) {
-          setData(result);
-          setLoading(false);
-        }
-      }
-
-      load();
-
-      return () => {
-        isActive = false;
-      };
-    }, [month]),
-  );
+  // Initial load + refresh on data change
+  useEffect(() => {
+    load();
+  }, [load, dataUpdateTicket]);
 
   const monthTotal = data.reduce((sum, c) => sum + Number(c.total_amount), 0);
 

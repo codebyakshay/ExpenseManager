@@ -52,37 +52,24 @@ export function useReceiptAi() {
       });
 
       const prompt = `
-        You are a strict information extraction engine.
-        You do not explain your reasoning.
-        You only return valid JSON that matches the schema exactly.
+        Extract JSON from receipt OCR.
+        Rules: Vendor=top business name. Ignore GST/addr/items.
+        Categories: ${categories
+          .map((c) => `${c.category_id}:${c.category_name}`)
+          .join(",")}
 
-        Rules:
-        - Vendor name should be the most likely business or shop name.
-        - Prefer names appearing near the top of the receipt.
-        - Ignore GST numbers, addresses, invoice numbers, and line items.
+        OCR:
+        ${ocrData.slice(0, 40).join("\n")}
 
-        Allowed categories:
-        ${categories
-          .map((c) => `${c.category_id}: ${c.category_name}`)
-          .join("\n")}
-
-        Receipt text lines:
-        ${ocrData.join("\n")}
-
-        Return JSON in this exact format:
-        {
-        "vendor_name": string,
-        "category_name": string,
-        "category_id": number,
-        "confidence": number
-        }
-        `;
+        JSON Format:
+        {"vendor_name":"","category_name":"","category_id":0,"confidence":0}`;
 
       const response = await model.generateContent(prompt);
       const parsed: ReceiptAIResult = JSON.parse(response.response.text());
 
+      console.log("ai results", parsed);
       setResult(parsed);
-      return parsed; // 🔑 IMPORTANT: still returns JSON
+      return parsed;
     } catch (e: any) {
       setError(e);
       throw e;

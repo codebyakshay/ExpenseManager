@@ -19,11 +19,17 @@ export function FullScreenLoader({ visible, text }: Props) {
   const isDark = useColorScheme() === "dark";
 
   const opacity = useRef(new Animated.Value(0)).current;
+  const lottieRef = useRef<LottieView>(null);
   const [render, setRender] = useState(visible);
 
   useEffect(() => {
     if (visible) {
       setRender(true);
+      // Brief delay to ensure ref is attached before playing
+      setTimeout(() => {
+        lottieRef.current?.play();
+      }, 100);
+
       Animated.timing(opacity, {
         toValue: 1,
         duration: 200,
@@ -34,7 +40,10 @@ export function FullScreenLoader({ visible, text }: Props) {
         toValue: 0,
         duration: 200,
         useNativeDriver: true,
-      }).start(() => setRender(false));
+      }).start(() => {
+        setRender(false);
+        lottieRef.current?.pause();
+      });
     }
   }, [visible]);
 
@@ -44,8 +53,9 @@ export function FullScreenLoader({ visible, text }: Props) {
     <Modal visible transparent animationType="none" statusBarTranslucent>
       <Animated.View style={[styles.overlay, { opacity }]}>
         <LottieView
+          ref={lottieRef}
           source={require("../../../assets/lottie/Star-Loader-2.lottie")}
-          autoPlay
+          autoPlay={false}
           loop
           style={styles.lottie}
         />

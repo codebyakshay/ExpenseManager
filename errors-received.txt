@@ -1,27 +1,2 @@
-useStorageStatus.ts:34 Storage status fetch error: TypeError: Network request failed
-    at anonymous (192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:23565:33)
-    at apply (native)
-    at anonymous (192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:26807:26)
-    at _callTimer (192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:26745:17)
-    at callTimers (192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:26902:19)
-    at apply (native)
-    at __callFunction (192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:2878:38)
-    at anonymous (192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:2634:31)
-    at __guard (192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:2824:15)
-    at callFunctionReturnFlushedQueue (192.168.29.58:8081/index.bundle//&platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=com.codebyakshay.expense.manager:2633:21)
-anonymous @ console.js:661
-overrideMethod @ backend.js:17416
-reactConsoleErrorHandler @ ExceptionsManager.js:184
-anonymous @ setUpDeveloperTools.js:42
-?anon_0_ @ useStorageStatus.ts:34
-asyncGeneratorStep @ asyncToGenerator.js:3
-_throw @ asyncToGenerator.js:20
-anonymous @ JSTimers.js:249
-_callTimer @ JSTimers.js:112
-_callReactNativeMicrotasksPass @ JSTimers.js:162
-callReactNativeMicrotasks @ JSTimers.js:417
-__callReactNativeMicrotasks @ MessageQueue.js:394
-anonymous @ MessageQueue.js:133
-__guard @ MessageQueue.js:369
-flushedQueue @ MessageQueue.js:132
-callFunctionReturnFlushedQueue @ MessageQueue.js:117
+console.js:661 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+﻿

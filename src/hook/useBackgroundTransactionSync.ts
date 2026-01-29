@@ -7,16 +7,16 @@ import { useAppStore } from "../store/useAppStore";
 
 import NetInfo from "@react-native-community/netinfo";
 
-// Global cooldown tracker (persists across unmounts)
 let lastGlobalSyncAttempt = 0;
 
 export function useBackgroundTransactionSync() {
   const { sync, isSyncing } = useSyncTransactions();
-  const setSyncSuccess = useAppStore((state) => state.setSyncSuccess);
-  const setSyncFailure = useAppStore((state) => state.setSyncFailure);
+  const wifiOnlySync = useAppStore((state) => state.wifiOnlySync);
   const nextSyncAttemptTimestamp = useAppStore(
     (state) => state.nextSyncAttemptTimestamp,
   );
+  const setSyncSuccess = useAppStore((state) => state.setSyncSuccess);
+  const setSyncFailure = useAppStore((state) => state.setSyncFailure);
 
   const run = useCallback(
     async (force: boolean = false) => {
@@ -37,6 +37,11 @@ export function useBackgroundTransactionSync() {
         const state = await NetInfo.fetch();
         if (!state.isConnected || !state.isInternetReachable) return;
 
+        // WiFi Guard: skip automatic sync if on mobile data (ignore if forced)
+        if (!force && wifiOnlySync && state.type !== "wifi") {
+          return;
+        }
+
         const pending = await getPendingExpenses();
         if (pending.length === 0) return;
 
@@ -51,7 +56,14 @@ export function useBackgroundTransactionSync() {
         setSyncFailure();
       }
     },
-    [isSyncing, sync, nextSyncAttemptTimestamp, setSyncSuccess, setSyncFailure],
+    [
+      isSyncing,
+      sync,
+      nextSyncAttemptTimestamp,
+      setSyncSuccess,
+      setSyncFailure,
+      wifiOnlySync,
+    ],
   );
 
   // TRIGGER 1: Screen Focus (e.g. Navigating back to Home)

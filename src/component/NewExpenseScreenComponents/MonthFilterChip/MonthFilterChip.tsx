@@ -14,18 +14,17 @@ const CHIP_HEIGHT = hp * 0.035;
 interface MonthFilterChipType {
   monthName: string;
   value: number;
-  selectedMonth: number;
+  isSelected: boolean;
   setSelectedMonth: React.Dispatch<React.SetStateAction<number>>;
 }
 
-export default function MonthFilterChip({
+const MonthFilterChip = React.memo(function MonthFilterChip({
   monthName,
   value,
-  selectedMonth,
+  isSelected,
   setSelectedMonth,
 }: MonthFilterChipType) {
   const isDark = useColorScheme() === "dark";
-  const isSelected = selectedMonth === value;
 
   return (
     <TouchableOpacity
@@ -59,7 +58,9 @@ export default function MonthFilterChip({
       </Text>
     </TouchableOpacity>
   );
-}
+});
+
+export default MonthFilterChip;
 
 const styles = StyleSheet.create({
   chipContainer: {

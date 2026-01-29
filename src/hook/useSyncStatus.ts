@@ -21,12 +21,6 @@ export function useSyncStatus() {
     }
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      checkStatus();
-    }, [checkStatus]),
-  );
-
   // AUTO REFRESH: Update count when background sync finishes
   useEffect(() => {
     checkStatus();

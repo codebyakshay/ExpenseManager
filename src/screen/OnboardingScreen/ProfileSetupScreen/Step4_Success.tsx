@@ -3,8 +3,8 @@ import { hp } from "../../../constant/RESPONSIVE";
 import { color } from "../../../constant/COLOR";
 import { useAppStore } from "../../../store/useAppStore";
 import { extractFirstName } from "../../../util/string";
-import { useCallback, useState } from "react";
-import { useNavigation } from "@react-navigation/native";
+import { useCallback, useState, useRef } from "react";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { Banknote, BellRing, Target } from "lucide-react-native";
 import { hexToRgbaFromPercent } from "../../../util/color";
 import { useRockingAnimation } from "../../../hook/animations/useRockingAnimation";
@@ -102,13 +102,29 @@ export default function Step4_Success() {
     }
   }, [isNotificationEnabled, setIsNotificationEnabledStore]);
 
+  // Lottie Animation Control
+  const lottieRef = useRef<LottieView>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      // Play when screen comes into focus
+      lottieRef.current?.play();
+
+      return () => {
+        // Pause when screen loses focus
+        lottieRef.current?.pause();
+      };
+    }, []),
+  );
+
   return (
     <MainScreen>
       <View style={{ flex: 1 }}>
         <View style={styles.lottieContainerSection}>
           <LottieView
+            ref={lottieRef}
             source={require("../../../../assets/lottie/success.lottie")}
-            autoPlay
+            autoPlay={false}
             loop
             style={styles.lottieStyle}
           />
