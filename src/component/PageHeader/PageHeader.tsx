@@ -1,15 +1,14 @@
 import {
   Image,
-  StyleSheet,
   Text,
   TouchableOpacity,
   useColorScheme,
   View,
 } from "react-native";
-import React from "react";
+import { memo } from "react";
 import { Bell, BellRing, Cloud, CloudOff } from "lucide-react-native";
 import { color } from "../../constant/COLOR";
-import { fs, wp } from "../../constant/RESPONSIVE";
+import { fs } from "../../constant/RESPONSIVE";
 import { useAppStore } from "../../store/useAppStore";
 import { useSyncStatus } from "../../hook/useSyncStatus";
 import { extractFirstName } from "../../util/string";
@@ -21,7 +20,7 @@ interface PageHeaderType {
   isNewNotificationAvailable?: boolean;
 }
 
-export default function PageHeader({
+function PageHeader({
   onNotificationPress = () => {},
   isNewNotificationAvailable = false,
 }: PageHeaderType) {
@@ -126,3 +125,5 @@ export default function PageHeader({
     </View>
   );
 }
+
+export default memo(PageHeader);
