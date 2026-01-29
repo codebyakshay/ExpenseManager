@@ -1,4 +1,5 @@
 // src/Screen/LoginScreen/LoginScreen.tsx
+import { useCallback } from "react";
 import { useColorScheme, View, Text } from "react-native";
 import { color } from "../../constant/COLOR";
 import { fs } from "../../constant/RESPONSIVE";
@@ -10,7 +11,7 @@ import {
 import { isIos } from "../../constant/PLATEFORM";
 import { styles } from "./styles";
 import { useSecureKey } from "../../hook/useSecureKey";
-import { useAuth } from "../../auth/AuthContext";
+import { useAppStore } from "../../store/useAppStore";
 import { mmkv } from "../../storage/mmkv";
 import { useDeviceRegistration } from "../../hook/useDeviceRegistration";
 import { seedCategoriesToBackend } from "../../storage/categoryRepo";
@@ -21,12 +22,13 @@ import Button from "../../component/Button/Button";
 
 export default function LoginScreen() {
   const isDark = useColorScheme() === "dark";
-
+  const theme = isDark ? color.dark : color.light;
+  const BiometricIcon = isIos ? ScanFace : FingerprintPattern;
+  const unlockWithKey = useAppStore((state) => state.unlockWithKey);
   const { unlockKey } = useSecureKey();
-  const { unlockWithKey } = useAuth();
   const { register } = useDeviceRegistration();
 
-  async function handleUnlock() {
+  const handleUnlock = useCallback(async () => {
     const key = await unlockKey();
     if (!key) return;
 
@@ -44,7 +46,7 @@ export default function LoginScreen() {
     }
 
     unlockWithKey(key);
-  }
+  }, [unlockKey, register, unlockWithKey]);
 
   return (
     <MainScreen>
@@ -53,20 +55,14 @@ export default function LoginScreen() {
           style={[
             styles.logoContainer,
             {
-              backgroundColor: isDark
-                ? color.dark.PrimaryBlueAccent
-                : color.light.PrimaryBlueAccent,
+              backgroundColor: theme.PrimaryBlueAccent,
             },
           ]}
         >
           <WalletMinimal
             size={34}
             strokeWidth={1.3}
-            color={
-              isDark
-                ? color.dark.PrimaryBackground
-                : color.light.PrimaryBackground
-            }
+            color={theme.PrimaryBackground}
           />
         </View>
 
@@ -75,44 +71,23 @@ export default function LoginScreen() {
             style={[
               styles.textStyle,
               {
-                color: isDark
-                  ? color.dark.PrimaryText
-                  : color.light.PrimaryText,
+                color: theme.PrimaryText,
               },
             ]}
           >
-            {" "}
-            Unlock Your Expense{" "}
+            Unlock Your Expense
           </Text>
         </View>
       </View>
 
       <View style={styles.middleContainer}>
-        {isIos ? (
-          <RippleAnimationBiomatrics>
-            <ScanFace
-              size={fs * 50}
-              color={
-                isDark
-                  ? color.dark.PrimaryBlueAccent
-                  : color.light.PrimaryBlueAccent
-              }
-              strokeWidth={1.8}
-            />
-          </RippleAnimationBiomatrics>
-        ) : (
-          <RippleAnimationBiomatrics>
-            <FingerprintPattern
-              size={fs * 50}
-              color={
-                isDark
-                  ? color.dark.PrimaryBlueAccent
-                  : color.light.PrimaryBlueAccent
-              }
-              strokeWidth={1.8}
-            />
-          </RippleAnimationBiomatrics>
-        )}
+        <RippleAnimationBiomatrics>
+          <BiometricIcon
+            size={fs * 50}
+            color={theme.PrimaryBlueAccent}
+            strokeWidth={1.8}
+          />
+        </RippleAnimationBiomatrics>
 
         <View style={styles.btnContainer}>
           <Button title={"Unlock"} onPress={handleUnlock} />

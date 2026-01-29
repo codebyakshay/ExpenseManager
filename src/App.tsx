@@ -2,7 +2,6 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSecureKey } from "./hook/useSecureKey";
 import { useEffect } from "react";
-import { AuthProvider } from "./auth/AuthContext";
 import { initDatabase } from "./storage/schema";
 import { seedLocalCategories } from "./storage/categoryRepo";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -30,11 +29,9 @@ function Bootstrap() {
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <AuthProvider>
-        <SafeAreaProvider>
-          <Bootstrap />
-        </SafeAreaProvider>
-      </AuthProvider>
+      <SafeAreaProvider>
+        <Bootstrap />
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

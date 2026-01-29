@@ -5,35 +5,66 @@ import Animated, {
   withTiming,
   cancelAnimation,
   interpolate,
-  Extrapolate,
   Easing,
+  SharedValue,
 } from "react-native-reanimated";
-
-import { StyleSheet, Text, useColorScheme, View } from "react-native";
-import React, { ReactNode, useEffect } from "react";
-import { hp, wp } from "../../constant/RESPONSIVE";
+import { useColorScheme, View } from "react-native";
+import { ReactNode, useEffect, memo } from "react";
+import { wp } from "../../constant/RESPONSIVE";
 import { color } from "../../constant/COLOR";
+import { styles } from "./RippleAnimationBiomatrics.styles";
 
 const SIZE = wp * 0.3;
 
 interface RippleAnimationBiomatricsType {
   children: ReactNode;
+  active?: boolean;
 }
 
-interface RippleAnimationBiomatricsType {
-  children: ReactNode;
-  active?: boolean; // controls pulse
+interface RippleRingProps {
+  index: number;
+  progress: SharedValue<number>;
+  backgroundColor: string;
 }
+
+const RippleRing = memo(function RippleRing({
+  index,
+  progress,
+  backgroundColor,
+}: RippleRingProps) {
+  const delay = index * 1.2;
+
+  const animatedStyle = useAnimatedStyle(() => {
+    const scale = interpolate(progress.value, [delay, 1], [0.3, 1.8], "clamp");
+
+    const opacity = interpolate(progress.value, [delay, 1], [0.25, 0], "clamp");
+
+    return {
+      transform: [{ scale }],
+      opacity,
+    };
+  });
+
+  return (
+    <Animated.View
+      style={[styles.ripple, { backgroundColor }, animatedStyle]}
+    />
+  );
+});
 
 const RINGS = [0, 1];
 
-export default function RippleAnimationBiomatrics({
+function RippleAnimationBiomatrics({
   children,
   active = true,
 }: RippleAnimationBiomatricsType) {
   const isDark = useColorScheme() === "dark";
 
   const progress = useSharedValue(0);
+
+  const ringColor = isDark
+    ? color.dark.PrimaryBlueAccent
+    : color.light.PrimaryBlueAccent;
 
   useEffect(() => {
     if (active) {
@@ -55,45 +86,14 @@ export default function RippleAnimationBiomatrics({
   return (
     <View style={styles.wrapper}>
       {/* Ripple rings BEHIND */}
-      {RINGS.map((i) => {
-        const animatedStyle = useAnimatedStyle(() => {
-          const delay = i * 1.6;
-
-          const scale = interpolate(
-            progress.value,
-            [delay, 1],
-            [0.3, 1.8],
-            Extrapolate.CLAMP,
-          );
-
-          const opacity = interpolate(
-            progress.value,
-            [delay, 1],
-            [0.25, 0],
-            Extrapolate.CLAMP,
-          );
-
-          return {
-            transform: [{ scale }],
-            opacity,
-          };
-        });
-
-        return (
-          <Animated.View
-            key={i}
-            style={[
-              styles.ripple,
-              {
-                backgroundColor: isDark
-                  ? color.dark.PrimaryBlueAccent
-                  : color.light.PrimaryBlueAccent,
-              },
-              animatedStyle,
-            ]}
-          />
-        );
-      })}
+      {RINGS.map((i) => (
+        <RippleRing
+          key={i}
+          index={i}
+          progress={progress}
+          backgroundColor={ringColor}
+        />
+      ))}
 
       {/* FOREGROUND biometric circle */}
       <View
@@ -115,35 +115,4 @@ export default function RippleAnimationBiomatrics({
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: {
-    justifyContent: "center",
-    alignItems: "center",
-    marginVertical: wp * 0.05,
-    // backgroundColor: "white",
-  },
-  biomatricIconContainer: {
-    width: SIZE,
-    height: SIZE,
-    marginVertical: hp * 0.03,
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    borderRadius: 999,
-
-    elevation: 5,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
-
-    overflow: "visible",
-  },
-
-  ripple: {
-    position: "absolute",
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
-  },
-});
+export default memo(RippleAnimationBiomatrics);

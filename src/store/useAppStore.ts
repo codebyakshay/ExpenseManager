@@ -12,10 +12,12 @@ import {
   TransactionSliceType,
 } from "./slice/transactionSlice";
 import { createAppSlice, AppSliceType } from "./slice/appSlice";
+import { createAuthSlice, AuthSliceType } from "./slice/authSlice";
 
 export type AppState = UserProfileSetupSliceType &
   TransactionSliceType &
-  AppSliceType;
+  AppSliceType &
+  AuthSliceType;
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -23,10 +25,16 @@ export const useAppStore = create<AppState>()(
       ...createUserProfileSetupSlice(...a),
       ...createTransactionSlice(...a),
       ...createAppSlice(...a),
+      ...createAuthSlice(...a),
     }),
     {
       name: "app-storage",
       storage: createJSONStorage(() => mmkvStorage),
+      partialize: (state) => {
+        // Exclude rootKey from persistence (security)
+        const { rootKey, ...rest } = state;
+        return rest;
+      },
     },
   ),
 );

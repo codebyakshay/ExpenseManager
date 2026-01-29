@@ -1,10 +1,7 @@
 import { StyleSheet, Text, useColorScheme, View } from "react-native";
 import React from "react";
 import { hp, wp } from "../../constant/RESPONSIVE";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color } from "../../constant/COLOR";
 import { isIos } from "../../constant/PLATEFORM";
 
