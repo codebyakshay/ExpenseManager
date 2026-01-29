@@ -1,5 +1,6 @@
 import {
   Image,
+  StyleSheet,
   Text,
   TouchableOpacity,
   useColorScheme,
@@ -8,7 +9,7 @@ import {
 import React from "react";
 import { Bell, BellRing, Cloud, CloudOff } from "lucide-react-native";
 import { color } from "../../constant/COLOR";
-import { fs } from "../../constant/RESPONSIVE";
+import { fs, wp } from "../../constant/RESPONSIVE";
 import { useAppStore } from "../../store/useAppStore";
 import { useSyncStatus } from "../../hook/useSyncStatus";
 import { extractFirstName } from "../../util/string";
