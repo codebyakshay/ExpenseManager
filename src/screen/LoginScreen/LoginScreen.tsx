@@ -32,20 +32,20 @@ export default function LoginScreen() {
     const key = await unlockKey();
     if (!key) return;
 
+    // Trigger navigation immediately for a smooth transition
+    unlockWithKey(key);
+
     if (!mmkv.getBoolean("device_registered")) {
       try {
         await register(key);
         mmkv.set("device_registered", true);
-        await seedCategoriesToBackend();
+        seedCategoriesToBackend();
       } catch (e) {
         console.warn("Device registration failed", e);
       }
     } else {
-      // Even if already registered, check if categories need syncing
-      await seedCategoriesToBackend();
+      seedCategoriesToBackend();
     }
-
-    unlockWithKey(key);
   }, [unlockKey, register, unlockWithKey]);
 
   return (

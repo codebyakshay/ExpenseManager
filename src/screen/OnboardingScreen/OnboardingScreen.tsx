@@ -1,6 +1,5 @@
 import {
   FlatList,
-  StyleSheet,
   TouchableOpacity,
   useColorScheme,
   View,
@@ -19,10 +18,11 @@ import {
   WifiSync,
 } from "lucide-react-native";
 import { color } from "../../constant/COLOR";
-import { fs, hp, wp } from "../../constant/RESPONSIVE";
+import { fs, wp } from "../../constant/RESPONSIVE";
+import { mmkv } from "../../storage/mmkv";
+import { styles } from "./OnboardingScreen.styles";
 import Button from "../../component/Button/Button";
 import OnboardCenterCard from "./OnboardCenterCard";
-import { mmkv } from "../../storage/mmkv";
 
 export interface onboardingSlidesType {
   id: number;
@@ -92,6 +92,7 @@ export default function OnboardingScreen({
   navigation,
 }: OnboardingScreenProps) {
   const isDark = useColorScheme() === "dark";
+  const theme = isDark ? color.dark : color.light;
 
   const [index, setIndex] = useState(0);
   const listRef = useRef<FlatList>(null);
@@ -135,13 +136,30 @@ export default function OnboardingScreen({
     navigation.replace("ProfileSetupScreen_1");
   }, [navigation]);
 
+  const renderItem = useCallback(
+    ({ item }: { item: onboardingSlidesType }) => (
+      <OnboardCenterCard
+        theme={theme as any}
+        id={item.id}
+        mainHeading={item.mainHeading}
+        secondaryHeading={item.secondaryHeading}
+        primaryCircleIcon={item.primaryCircleIcon}
+        secondaryCircleIcon={item.secondaryCircleIcon}
+      />
+    ),
+    [],
+  );
+
+  const keyExtractor = useCallback(
+    (item: onboardingSlidesType) => item.id.toString(),
+    [],
+  );
+
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor: isDark
-          ? color.dark.PrimaryBackground
-          : color.light.PrimaryBackground,
+        backgroundColor: theme.PrimaryBackground,
       }}
     >
       <TouchableOpacity
@@ -153,13 +171,8 @@ export default function OnboardingScreen({
           style={[
             styles.skipBtnTextStyle,
             {
-              color: isDark
-                ? color.dark.SecondaryText
-                : color.light.SecondaryText,
-
-              textDecorationColor: isDark
-                ? color.dark.TertiaryText
-                : color.light.TertiaryText,
+              color: theme.SecondaryText,
+              textDecorationColor: theme.TertiaryText,
             },
           ]}
         >
@@ -171,21 +184,17 @@ export default function OnboardingScreen({
         horizontal
         ref={listRef}
         data={onboardingSlides}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <OnboardCenterCard
-            id={item.id}
-            mainHeading={item.mainHeading}
-            secondaryHeading={item.secondaryHeading}
-            primaryCircleIcon={item.primaryCircleIcon}
-            secondaryCircleIcon={item.secondaryCircleIcon}
-          />
-        )}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
         pagingEnabled
         contentContainerStyle={styles.flatlistItemContainerStyle}
         showsHorizontalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
+        onMomentumScrollEnd={handleScroll}
+        // scrollEventThrottle={16}
+
+        initialNumToRender={1}
+        maxToRenderPerBatch={1}
+        windowSize={2}
       />
 
       <View style={{}}>
@@ -203,24 +212,3 @@ export default function OnboardingScreen({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  skipBtnContainer: {
-    position: "absolute",
-    right: wp * 0.08,
-    marginTop: hp * 0.08,
-    zIndex: 1,
-  },
-  skipBtnTextStyle: {
-    fontSize: fs * 16,
-    fontWeight: "500",
-    textDecorationLine: "underline",
-  },
-
-  flatlistItemContainerStyle: {},
-
-  btnContainer: {
-    paddingVertical: hp * 0.05,
-    paddingHorizontal: wp * 0.04,
-  },
-});
