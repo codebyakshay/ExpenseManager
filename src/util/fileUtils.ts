@@ -54,7 +54,6 @@ export const getSafeImageUri = async (
 
           for (const p of possiblePaths) {
             if (await RNFS.exists(p)) {
-              console.log("♻️ Recovered stale image path:", fileName);
               result = `file://${p}`;
               break;
             }
