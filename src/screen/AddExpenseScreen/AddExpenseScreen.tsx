@@ -86,6 +86,8 @@ export default function AddExpenseScreen({}: never) {
     };
   });
 
+  console.log("categoryForAi:", categoryForAi);
+
   const startScan = useCallback(
     async (imageUri: string, categories: CategoryType[]) => {
       try {
