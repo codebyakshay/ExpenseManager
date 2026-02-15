@@ -86,8 +86,6 @@ export default function AddExpenseScreen({}: never) {
     };
   });
 
-  console.log("categoryForAi:", categoryForAi);
-
   const startScan = useCallback(
     async (imageUri: string, categories: CategoryType[]) => {
       try {
@@ -102,7 +100,7 @@ export default function AddExpenseScreen({}: never) {
         console.error("Error in startScan:", error);
       }
     },
-    [run, autoScan],
+    [run],
   );
 
   const handleImageSelected = useCallback(
@@ -132,7 +130,7 @@ export default function AddExpenseScreen({}: never) {
         }
       }
     },
-    [categoryForAi, startScan, autoScan, navigation],
+    [categoryForAi, startScan, autoScan],
   );
 
   const handleVendorChange = useCallback(

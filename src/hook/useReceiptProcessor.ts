@@ -32,7 +32,7 @@ export function useReceiptProcessor() {
       try {
         // 1️⃣ Run offline OCR
         const ocrLines = await runLocalOCR(imageUri);
-        console.log("Extracted OCR Lines:", ocrLines);
+
         if (!ocrLines || ocrLines.length === 0) {
           return null;
         }

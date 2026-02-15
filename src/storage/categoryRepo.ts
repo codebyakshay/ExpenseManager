@@ -97,7 +97,6 @@ export async function seedCategoriesToBackend() {
     try {
       const backendInfo = await fetchBackendCategories();
       if (backendInfo.status === "ok" && backendInfo.total === 0) {
-        console.log("Backend empty, syncing categories...");
         const localCategories = await getCategories();
         await categoriesService(localCategories);
       } else {

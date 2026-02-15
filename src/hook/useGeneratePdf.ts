@@ -84,7 +84,6 @@ export const useGeneratePdf = () => {
         };
 
         const file = await RNHTMLtoPDF.convert(options);
-        console.log("PDF Generated at:", file.filePath);
         return file.filePath;
       } catch (error) {
         console.error("Failed to generate PDF:", error);

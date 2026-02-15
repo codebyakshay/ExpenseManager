@@ -67,7 +67,6 @@ export function useReceiptAi() {
       const response = await model.generateContent(prompt);
       const parsed: ReceiptAIResult = JSON.parse(response.response.text());
 
-      console.log("ai results", parsed);
       setResult(parsed);
       return parsed;
     } catch (e: any) {

@@ -15,14 +15,15 @@ export type TimeRange = "daily" | "weekly";
 
 export default function AnalyticScreen() {
   const isDark = useColorScheme() === "dark";
-  const [selectedMonth, setSelectedMonth] = useState<MonthNumber>(1);
+  const [selectedMonth, setSelectedMonth] = useState<MonthNumber>(
+    (new Date().getMonth() + 1) as MonthNumber,
+  );
   const [selectedTimeRange, setSelectedTimeRange] =
     useState<TimeRange>("weekly");
 
   const { data: dataForLineGraph, loading: isLoadingLineGraph } =
     useMonthlyTransactions(selectedMonth);
-  const { chartData, topCategories, loading } =
-    useCategoryAnalytics(selectedMonth);
+  const { chartData, topCategories } = useCategoryAnalytics(selectedMonth);
 
   return (
     <MainScreen>

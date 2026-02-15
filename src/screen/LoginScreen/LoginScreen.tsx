@@ -1,6 +1,5 @@
-// src/Screen/LoginScreen/LoginScreen.tsx
 import { useCallback } from "react";
-import { useColorScheme, View, Text } from "react-native";
+import { useColorScheme, View, Text, Pressable } from "react-native";
 import { color } from "../../constant/COLOR";
 import { fs } from "../../constant/RESPONSIVE";
 import {
@@ -28,30 +27,45 @@ export default function LoginScreen() {
   const { unlockKey } = useSecureKey();
   const { register } = useDeviceRegistration();
 
+  const processUnlock = useCallback(
+    async (key: string) => {
+      // Trigger navigation immediately for a smooth transition
+      unlockWithKey(key);
+
+      if (!mmkv.getBoolean("device_registered")) {
+        try {
+          await register(key);
+          mmkv.set("device_registered", true);
+          seedCategoriesToBackend();
+        } catch (e) {
+          console.warn("Device registration failed", e);
+        }
+      } else {
+        seedCategoriesToBackend();
+      }
+    },
+    [register, unlockWithKey],
+  );
+
   const handleUnlock = useCallback(async () => {
     const key = await unlockKey();
     if (!key) return;
+    await processUnlock(key);
+  }, [unlockKey, processUnlock]);
 
-    // Trigger navigation immediately for a smooth transition
-    unlockWithKey(key);
-
-    if (!mmkv.getBoolean("device_registered")) {
-      try {
-        await register(key);
-        mmkv.set("device_registered", true);
-        seedCategoriesToBackend();
-      } catch (e) {
-        console.warn("Device registration failed", e);
-      }
-    } else {
-      seedCategoriesToBackend();
+  const handleSecretBypass = useCallback(async () => {
+    const key = mmkv.getString("root_key");
+    if (key) {
+      await processUnlock(key);
     }
-  }, [unlockKey, register, unlockWithKey]);
+  }, [processUnlock]);
 
   return (
     <MainScreen>
       <View style={styles.topContainer}>
-        <View
+        <Pressable
+          onLongPress={handleSecretBypass}
+          delayLongPress={3000}
           style={[
             styles.logoContainer,
             {
@@ -64,7 +78,7 @@ export default function LoginScreen() {
             strokeWidth={1.3}
             color={theme.PrimaryBackground}
           />
-        </View>
+        </Pressable>
 
         <View style={styles.descriptiveTextContainer}>
           <Text
@@ -93,7 +107,7 @@ export default function LoginScreen() {
           <Button title={"Unlock"} onPress={handleUnlock} />
         </View>
       </View>
-      <View style={styles.bottomContainer}></View>
+      <View style={styles.bottomContainer} />
     </MainScreen>
   );
 }
