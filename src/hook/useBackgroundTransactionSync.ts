@@ -1,6 +1,5 @@
 import { useCallback, useEffect } from "react";
 import { AppState, AppStateStatus } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
 import { getPendingExpenses } from "../storage/expenseRepo";
 import { useSyncTransactions } from "./useSyncTransactions";
 import { useAppStore } from "../store/useAppStore";
@@ -64,13 +63,6 @@ export function useBackgroundTransactionSync() {
       setSyncFailure,
       wifiOnlySync,
     ],
-  );
-
-  // TRIGGER 1: Screen Focus (e.g. Navigating back to Home)
-  useFocusEffect(
-    useCallback(() => {
-      run(false);
-    }, [run]),
   );
 
   // TRIGGER 2: App state change (e.g. Minimizing and Re-opening)
