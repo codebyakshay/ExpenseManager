@@ -4,6 +4,7 @@ import { color } from "../../constant/COLOR";
 import { fs, hp, wp } from "../../constant/RESPONSIVE";
 import { TimeRange } from "../../screen/AnalyticScreen/AnalyticScreen";
 import { useAppStore } from "../../store/useAppStore";
+import { useEffect, useRef } from "react";
 
 interface TrendLineGraphType {
   selectedTimeRange: TimeRange;
@@ -16,10 +17,35 @@ export default function TrendLineGraph({
 }: TrendLineGraphType) {
   const isDark = useColorScheme() === "dark";
   const currencyData = useAppStore((state) => state.currencyData);
+  const scrollRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (selectedTimeRange === "daily" && graphData.length > 0) {
+      const today = new Date().getDate();
+      const scrollIndex = Math.max(
+        0,
+        Math.min(today - 1, graphData.length - 1),
+      );
+
+      // Calculate X offset: (index * spacing).
+      // Library's spacing for daily is 80.
+      const scrollToX = scrollIndex * 80;
+
+      const timer = setTimeout(() => {
+        scrollRef.current?.scrollTo({
+          x: scrollToX,
+          animated: true,
+        });
+      }, 800); // Slightly longer delay to ensure library animations have settled
+
+      return () => clearTimeout(timer);
+    }
+  }, [selectedTimeRange, graphData]);
 
   return (
     <View style={styles.graphContainer}>
       <LineChart
+        scrollRef={scrollRef}
         data={graphData}
         curved
         height={300}
@@ -69,23 +95,6 @@ export default function TrendLineGraph({
           fontWeight: "700",
         }}
         rulesThickness={2}
-        scrollAnimation={true}
-        pointerConfig={{
-          activatePointersOnLongPress: true,
-          activatePointersDelay: 120, // Wait 200ms before showing the tooltip/pointer
-          // pointerLabelComponent: (items: any) => (
-          //   <View
-          //     style={{
-          //       backgroundColor: "white",
-          //       padding: 5,
-          //       borderRadius: 5,
-          //       width: 100,
-          //     }}
-          //   >
-          //     <Text>{items[0].value}</Text>
-          //   </View>
-          // ),
-        }}
       />
     </View>
   );

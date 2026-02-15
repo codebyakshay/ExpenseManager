@@ -29,8 +29,25 @@ export function useTrendData(
       dailyMap[day] = (dailyMap[day] || 0) + tx.amount;
     });
 
-    const daysPresent = Object.keys(dailyMap).map(Number);
-    const maxDay = Math.max(...daysPresent, 1);
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1;
+    const currentYear = now.getFullYear();
+
+    // Derive month/year from data if possible
+    let dataMonth = currentMonth;
+    let dataYear = currentYear;
+    if (transactions.length > 0) {
+      const firstDate = new Date(transactions[0].transaction_timestamp);
+      dataMonth = firstDate.getMonth() + 1;
+      dataYear = firstDate.getFullYear();
+    }
+
+    let maxDay;
+    if (dataMonth === currentMonth && dataYear === currentYear) {
+      maxDay = now.getDate();
+    } else {
+      maxDay = new Date(dataYear, dataMonth, 0).getDate();
+    }
 
     const dailyData: { day: number; total: number }[] = [];
     for (let i = 1; i <= maxDay; i++) {
