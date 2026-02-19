@@ -1,6 +1,9 @@
 {
   "name": "ExpenseManager",
   "version": "0.0.1",
+  "description": "A comprehensive mobile expense management application built with React Native.",
+  "author": "codebyakshay",
+  "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
