@@ -337,5 +337,5 @@ This project is private and proprietary.
 ---
 
 <p align="center">
-  Built with ❤️ using React Native
+  Built with ❤️ using React Native & Codebyakshay
 </p>
