@@ -8,3 +8,14 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+
+# Reanimated
+-keep class com.swmansion.reanimated.** { *; }
+-keep class com.facebook.react.turbomodule.core.** { *; }
+
+# MMKV
+-keep class com.tencent.mmkv.** { *; }
+
+# SQLite
+-keep class org.sqlite.** { *; }
+-keep class io.requery.android.database.sqlite.** { *; }

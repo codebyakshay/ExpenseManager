@@ -27,7 +27,8 @@ const formatFilenameDateRange = (startDate: Date, endDate: Date): string => {
 };
 
 export const useGeneratePdf = () => {
-  const { FullName, currencyData } = useAppStore();
+  const FullName = useAppStore((state) => state.FullName);
+  const currencyData = useAppStore((state) => state.currencyData);
 
   const generatePdf = useCallback(
     async (

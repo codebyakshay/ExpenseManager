@@ -1,5 +1,4 @@
-import { useCallback, useState, useEffect } from "react";
-import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useState, useEffect, useMemo } from "react";
 import { getCategoryAnalyticsByMonth } from "../storage/analyticsRepo";
 import { useAppStore } from "../store/useAppStore";
 
@@ -20,17 +19,21 @@ export function useCategoryAnalytics(month: number) {
     load();
   }, [load, dataUpdateTicket]);
 
-  const monthTotal = data.reduce((sum, c) => sum + Number(c.total_amount), 0);
+  const { monthTotal, chartData, topCategories } = useMemo(() => {
+    const total = data.reduce((sum, c) => sum + Number(c.total_amount), 0);
 
-  const chartData = data.map((c) => ({
-    ...c,
-    percentage:
-      monthTotal === 0
-        ? 0
-        : Number(((c.total_amount / monthTotal) * 100).toFixed(1)),
-  }));
+    const chart = data.map((c) => ({
+      ...c,
+      percentage:
+        total === 0 ? 0 : Number(((c.total_amount / total) * 100).toFixed(1)),
+    }));
 
-  const topCategories = chartData.slice(0, 4);
+    return {
+      monthTotal: total,
+      chartData: chart,
+      topCategories: chart.slice(0, 4),
+    };
+  }, [data]);
 
   return {
     chartData,

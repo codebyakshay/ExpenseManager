@@ -1,6 +1,6 @@
 // src/App.tsx
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { useSecureKey } from "./hook/useSecureKey";
+import { hasKey, createKey } from "./util/secureKey";
 import { useEffect } from "react";
 import { initDatabase } from "./storage/schema";
 import { seedLocalCategories } from "./storage/categoryRepo";
@@ -9,8 +9,6 @@ import { syncAppVersion } from "./util/syncAppVersion";
 import RootNavigation from "./navigation/RootNavigation";
 
 function Bootstrap() {
-  const { hasKey, createKey } = useSecureKey();
-
   useEffect(() => {
     (async () => {
       syncAppVersion();

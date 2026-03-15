@@ -1,5 +1,5 @@
 // src/hook/useSyncTransactions.ts
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import {
   markExpensesAsSynced,
   markExpensesAsFailed,
@@ -15,14 +15,16 @@ import RNFS from "react-native-fs";
 
 export function useSyncTransactions() {
   const [isSyncing, setIsSyncing] = useState(false);
+  const isSyncingRef = useRef(false);
   const setLastSyncTimestamp = useAppStore(
     (state) => state.setLastSyncTimestamp,
   );
 
   const sync = useCallback(
     async (pendingTransactions: TransactionWithCategory[]) => {
-      if (isSyncing || pendingTransactions.length === 0) return;
+      if (isSyncingRef.current || pendingTransactions.length === 0) return;
 
+      isSyncingRef.current = true;
       setIsSyncing(true);
 
       let validTransactions: any[] = [];
@@ -38,9 +40,13 @@ export function useSyncTransactions() {
               const extension = fileName.split(".").pop()?.toLowerCase();
               let fileType = "image/jpeg";
               if (extension === "png") fileType = "image/png";
-              else if (extension === "gif") fileType = "image/gif";
+              else if (extension === "webp") fileType = "image/webp";
 
-              if (Number(stats.size) <= 5 * 1024 * 1024) {
+              if (extension === "gif") {
+                console.warn(
+                  "GIF images are disabled. Skipping receipt upload for this transaction.",
+                );
+              } else if (Number(stats.size) <= 5 * 1024 * 1024) {
                 filesToRequest.push({
                   local_transaction_id: t.local_transaction_id,
                   file_name: fileName,
@@ -120,6 +126,7 @@ export function useSyncTransactions() {
         validTransactions = processedTransactions;
 
         if (validTransactions.length === 0) {
+          isSyncingRef.current = false;
           setIsSyncing(false);
           return;
         }
@@ -143,10 +150,11 @@ export function useSyncTransactions() {
         }
         throw err;
       } finally {
+        isSyncingRef.current = false;
         setIsSyncing(false);
       }
     },
-    [isSyncing],
+    [setLastSyncTimestamp],
   );
 
   return {

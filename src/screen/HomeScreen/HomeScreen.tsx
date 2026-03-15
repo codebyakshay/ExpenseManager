@@ -10,7 +10,6 @@ import MonthFilterRow from "../../component/NewExpenseScreenComponents/MonthFilt
 import PageHeader from "../../component/PageHeader/PageHeader";
 import TotalSpendingThisMonth from "../../component/TotalSpendingThisMonth/TotalSpendingThisMonth";
 import TransactionList from "../../component/TransactionList/TransactionList";
-import { dumpMMKV } from "../../util/debugMmkv";
 
 export default function HomeScreen() {
   useBackgroundTransactionSync();

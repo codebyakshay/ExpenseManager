@@ -15,10 +15,16 @@ export function useMonthlySpending(selectedMonth: number) {
         setLoading(true);
 
         const current = await getTotalSpendingByMonth(selectedMonth);
-        const previous =
+        const previousMonth = selectedMonth === 1 ? 12 : selectedMonth - 1;
+        const previousYear =
           selectedMonth === 1
-            ? await getTotalSpendingByMonth(12)
-            : await getTotalSpendingByMonth(selectedMonth - 1);
+            ? new Date().getFullYear() - 1
+            : new Date().getFullYear();
+
+        const previous = await getTotalSpendingByMonth(
+          previousMonth,
+          previousYear,
+        );
 
         if (isActive) {
           setCurrentMonthTotal(current);

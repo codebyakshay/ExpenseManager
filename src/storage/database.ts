@@ -7,9 +7,14 @@ SQLite.enablePromise(true);
 const DB_NAME = "expense_manager.db";
 const DB_LOCATION = "default";
 
+let dbInstance: SQLite.SQLiteDatabase | null = null;
+
 export async function openDatabase() {
-  return SQLite.openDatabase({
-    name: DB_NAME,
-    location: DB_LOCATION,
-  });
+  if (!dbInstance) {
+    dbInstance = await SQLite.openDatabase({
+      name: DB_NAME,
+      location: DB_LOCATION,
+    });
+  }
+  return dbInstance;
 }

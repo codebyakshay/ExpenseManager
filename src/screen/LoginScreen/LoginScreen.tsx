@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useColorScheme, View, Text, Pressable } from "react-native";
+import { useColorScheme, View, Text } from "react-native";
 import { color } from "../../constant/COLOR";
 import { fs } from "../../constant/RESPONSIVE";
 import {
@@ -9,7 +9,7 @@ import {
 } from "lucide-react-native";
 import { isIos } from "../../constant/PLATEFORM";
 import { styles } from "./styles";
-import { useSecureKey } from "../../hook/useSecureKey";
+import { unlockKey } from "../../util/secureKey";
 import { useAppStore } from "../../store/useAppStore";
 import { mmkv } from "../../storage/mmkv";
 import { useDeviceRegistration } from "../../hook/useDeviceRegistration";
@@ -24,7 +24,6 @@ export default function LoginScreen() {
   const theme = isDark ? color.dark : color.light;
   const BiometricIcon = isIos ? ScanFace : FingerprintPattern;
   const unlockWithKey = useAppStore((state) => state.unlockWithKey);
-  const { unlockKey } = useSecureKey();
   const { register } = useDeviceRegistration();
 
   const processUnlock = useCallback(
@@ -51,21 +50,12 @@ export default function LoginScreen() {
     const key = await unlockKey();
     if (!key) return;
     await processUnlock(key);
-  }, [unlockKey, processUnlock]);
-
-  const handleSecretBypass = useCallback(async () => {
-    const key = mmkv.getString("root_key");
-    if (key) {
-      await processUnlock(key);
-    }
   }, [processUnlock]);
 
   return (
     <MainScreen>
       <View style={styles.topContainer}>
-        <Pressable
-          onLongPress={handleSecretBypass}
-          delayLongPress={3000}
+        <View
           style={[
             styles.logoContainer,
             {
@@ -78,7 +68,7 @@ export default function LoginScreen() {
             strokeWidth={1.3}
             color={theme.PrimaryBackground}
           />
-        </Pressable>
+        </View>
 
         <View style={styles.descriptiveTextContainer}>
           <Text

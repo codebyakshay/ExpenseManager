@@ -1,27 +1,35 @@
 import { openDatabase } from "./database";
 
-export async function getTotalSpendingByMonth(month: number): Promise<number> {
+export async function getTotalSpendingByMonth(
+  month: number,
+  year: number = new Date().getFullYear(),
+): Promise<number> {
   const db = await openDatabase();
 
   const monthStr = month.toString().padStart(2, "0");
+  const yearMonthStr = `${year}-${monthStr}`;
 
   const [result] = await db.executeSql(
     `
     SELECT SUM(amount) as total
     FROM expenses
-    WHERE strftime('%m', transaction_timestamp / 1000, 'unixepoch') = ?;
+    WHERE strftime('%Y-%m', transaction_timestamp / 1000, 'unixepoch') = ?;
     `,
-    [monthStr],
+    [yearMonthStr],
   );
 
   const total = result.rows.item(0)?.total;
   return total ?? 0;
 }
 
-export async function getCategoryAnalyticsByMonth(month: number) {
+export async function getCategoryAnalyticsByMonth(
+  month: number,
+  year: number = new Date().getFullYear(),
+) {
   const db = await openDatabase();
 
   const monthString = String(month).padStart(2, "0");
+  const yearMonthString = `${year}-${monthString}`;
 
   const [result] = await db.executeSql(
     `
@@ -35,11 +43,11 @@ export async function getCategoryAnalyticsByMonth(month: number) {
       COUNT(e.id) AS transaction_count
     FROM expenses e
     JOIN categories c ON e.category_id = c.id
-    WHERE strftime('%m', e.transaction_timestamp / 1000, 'unixepoch') = ?
+    WHERE strftime('%Y-%m', e.transaction_timestamp / 1000, 'unixepoch') = ?
     GROUP BY c.id
     ORDER BY total_amount DESC;
     `,
-    [monthString],
+    [yearMonthString],
   );
 
   const rows = [];

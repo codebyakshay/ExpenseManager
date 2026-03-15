@@ -23,6 +23,7 @@ export function useMonthlyTransactions(selectedMonth: number) {
       try {
         const result = await getExpensesByMonthOnly(
           selectedMonth,
+          undefined, // Use default year (current year)
           page,
           PAGE_SIZE,
         );

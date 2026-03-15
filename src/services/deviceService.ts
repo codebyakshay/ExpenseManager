@@ -1,4 +1,4 @@
-import { API_URL } from "@env";
+import { API_URL, API_REGISTRATION_SECRET } from "@env";
 import { authFetch } from "./apiClient";
 
 export interface StorageStatusResponse {
@@ -24,7 +24,7 @@ export async function registerDevice(payload: {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-registration-secret": "expense-secret-2026",
+      "x-registration-secret": API_REGISTRATION_SECRET,
     },
     body: JSON.stringify({
       deviceId: payload.deviceId,

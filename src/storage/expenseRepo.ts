@@ -8,6 +8,24 @@ import uuid from "react-native-uuid";
 
 import { openDatabase } from "./database";
 
+const EXPENSE_SELECT = `
+  SELECT
+    e.id,
+    e.local_transaction_id,
+    e.vendor_name,
+    e.amount,
+    e.image_uri,
+    e.note,
+    e.transaction_timestamp,
+    e.created_at,
+    e.sync_status,
+    c.id AS category_id,
+    c.category_name,
+    c.category_icon_name,
+    c.category_color,
+    c.category_color_light
+`;
+
 export async function addExpense(payload: TransactionPayloadType) {
   const db = await openDatabase();
   const localTransactionId = uuid.v4();
@@ -51,21 +69,7 @@ export async function getExpenses(
 
   const [result] = await db.executeSql(
     `
-    SELECT
-    e.id,
-    e.local_transaction_id,
-    e.vendor_name,
-    e.amount,
-    e.image_uri,
-    e.note,
-    e.transaction_timestamp,
-    e.created_at,
-    e.sync_status,
-    c.id AS category_id,
-    c.category_name,
-    c.category_icon_name,
-    c.category_color,
-    c.category_color_light
+${EXPENSE_SELECT}
   FROM expenses e
   JOIN categories c ON e.category_id = c.id
   ORDER BY e.transaction_timestamp DESC
@@ -135,15 +139,16 @@ export async function getPendingExpenses(): Promise<any[]> {
   const [result] = await db.executeSql(
     `
     SELECT
-      local_transaction_id,
-      vendor_name,
-      amount,
-      image_uri,
-      category_id,
-      transaction_timestamp,
-      note
-    FROM expenses
-    WHERE sync_status IN ('pending', 'failed');
+      e.local_transaction_id,
+      e.vendor_name,
+      e.amount,
+      e.image_uri,
+      c.category_name,
+      e.transaction_timestamp,
+      e.note
+    FROM expenses e
+    LEFT JOIN categories c ON e.category_id = c.id
+    WHERE e.sync_status IN ('pending', 'failed');
     `,
   );
 
@@ -166,6 +171,7 @@ export async function getPendingExpensesCount(): Promise<number> {
 
 export async function getExpensesByMonthOnly(
   month: number,
+  year: number = new Date().getFullYear(),
   page = 0,
   pageSize = 20,
 ) {
@@ -173,30 +179,18 @@ export async function getExpensesByMonthOnly(
   const offset = page * pageSize;
 
   const monthString = month.toString().padStart(2, "0"); // 1 → "01"
+  const yearMonthString = `${year}-${monthString}`; // "2026-01"
 
   const [result] = await db.executeSql(
     `
-    SELECT
-      e.id,
-      e.vendor_name,
-      e.amount,
-      e.image_uri,
-      e.note,
-      e.transaction_timestamp,
-      e.created_at,
-      e.sync_status,
-      c.id AS category_id,
-      c.category_name,
-      c.category_icon_name,
-      c.category_color,
-      c.category_color_light
+${EXPENSE_SELECT}
     FROM expenses e
     JOIN categories c ON e.category_id = c.id
-    WHERE strftime('%m', e.transaction_timestamp / 1000, 'unixepoch') = ?
+    WHERE strftime('%Y-%m', e.transaction_timestamp / 1000, 'unixepoch') = ?
     ORDER BY e.transaction_timestamp DESC
     LIMIT ? OFFSET ?;
     `,
-    [monthString, pageSize, offset],
+    [yearMonthString, pageSize, offset],
   );
 
   const rows = [];
@@ -215,21 +209,7 @@ export async function getExpensesByDateRange(
 
   const [result] = await db.executeSql(
     `
-    SELECT
-      e.id,
-      e.local_transaction_id,
-      e.vendor_name,
-      e.amount,
-      e.image_uri,
-      e.note,
-      e.transaction_timestamp,
-      e.created_at,
-      e.sync_status,
-      c.id AS category_id,
-      c.category_name,
-      c.category_icon_name,
-      c.category_color,
-      c.category_color_light
+${EXPENSE_SELECT}
     FROM expenses e
     JOIN categories c ON e.category_id = c.id
     WHERE e.transaction_timestamp BETWEEN ? AND ?
@@ -254,21 +234,7 @@ export async function getExpenseById(
 
   const [result] = await db.executeSql(
     `
-    SELECT
-      e.id,
-      e.local_transaction_id,
-      e.vendor_name,
-      e.amount,
-      e.image_uri,
-      e.note,
-      e.transaction_timestamp,
-      e.created_at,
-      e.sync_status,
-      c.id AS category_id,
-      c.category_name,
-      c.category_icon_name,
-      c.category_color,
-      c.category_color_light
+${EXPENSE_SELECT}
     FROM expenses e
     JOIN categories c ON e.category_id = c.id
     WHERE e.id = ?;

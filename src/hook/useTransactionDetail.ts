@@ -16,11 +16,7 @@ export function useTransactionDetail(transactionId: number) {
         setIsLoading(true);
         setError(null);
 
-        // Start both the data fetch and the 1-second timer
-        const [data] = await Promise.all([
-          getExpenseById(transactionId),
-          new Promise((resolve) => setTimeout(resolve, 250)), // Minimum 1 second
-        ]);
+        const data = await getExpenseById(transactionId);
 
         if (isMounted) {
           if (data) {

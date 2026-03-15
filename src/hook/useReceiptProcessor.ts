@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { runLocalOCR } from "../ocr/runLocalOCR";
-import { useInternetCheck } from "./useInternetCheck";
+import { checkHasInternet } from "../util/internetCheck";
 import { useReceiptAi, CategoryType, ReceiptAIResult } from "./useReceiptAi";
 
 type RunArgs = {
@@ -13,8 +13,7 @@ type RunArgs = {
 export type ReceiptStage = "ocr" | "ai" | null;
 
 export function useReceiptProcessor() {
-  const { hasInternet } = useInternetCheck();
-  const receiptAI = useReceiptAi();
+  const { run: runAI } = useReceiptAi();
 
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -38,7 +37,7 @@ export function useReceiptProcessor() {
         }
 
         // 2️⃣ Check internet
-        const online = await hasInternet();
+        const online = await checkHasInternet();
         if (!online) {
           return null;
         }
@@ -49,7 +48,7 @@ export function useReceiptProcessor() {
 
         // 3️⃣ Run AI
         setStage("ai");
-        const result = await receiptAI.run({
+        const result = await runAI({
           categories,
           ocrData: ocrLines,
         });
@@ -63,7 +62,7 @@ export function useReceiptProcessor() {
         setStage(null);
       }
     },
-    [hasInternet, receiptAI],
+    [runAI],
   );
 
   return {
