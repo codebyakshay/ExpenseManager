@@ -1,9 +1,10 @@
 // src/hook/useDeviceRegistration.ts
 
-import uuid from "react-native-uuid";
 import { Platform } from "react-native";
 import { mmkv } from "../storage/mmkv";
 import { registerDevice } from "../services/deviceService";
+import uuid from "react-native-uuid";
+import DeviceInfo from "react-native-device-info";
 
 const DEVICE_ID_KEY = "device_id";
 
@@ -24,7 +25,7 @@ export function useDeviceRegistration() {
       deviceId,
       rootKey,
       platform: Platform.OS as "ios" | "android",
-      appVersion: "1.0.0",
+      appVersion: DeviceInfo.getVersion(),
     });
 
     return deviceId;

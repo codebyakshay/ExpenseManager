@@ -1,6 +1,5 @@
 import { API_URL } from "@env";
 import { authFetch } from "./apiClient";
-import RNFS from "react-native-fs";
 
 export type UploadRequestPayload = {
   local_transaction_id: string;
@@ -45,14 +44,9 @@ export async function uploadFileToS3(
   fields: Record<string, string>,
   file: { uri: string; type: string; name: string },
 ) {
-  // FIX: Replace localhost with the actual server IP from .env
-  // We extract just the hostname from API_URL (e.g. "192.168.29.58")
-  const serverHost = API_URL.split("://")[1].split(":")[0];
-
-  const sanitizedUploadUrl = uploadUrl.replace(
-    /localhost|127\.0\.0\.1/g,
-    serverHost,
-  );
+  // In production, we use the uploadUrl exactly as returned by the backend.
+  // The backend now provides a clean, pre-signed S3 URL.
+  const sanitizedUploadUrl = uploadUrl;
 
   const formData = new FormData();
 
