@@ -166,7 +166,8 @@ export default function AddExpenseScreen({}: never) {
   useEffect(() => {
     if (!extrectedReceiptData) return;
 
-    const { vendor_name, category_id } = extrectedReceiptData;
+    const { vendor_name, category_id, detectedDates, detectedTimes } =
+      extrectedReceiptData;
 
     if (vendor_name) {
       setVendorName(vendor_name);
@@ -176,6 +177,29 @@ export default function AddExpenseScreen({}: never) {
     if (category_id) {
       setSelectedCategory(category_id);
       setCategorySource("AI");
+    }
+
+    // Process Date and Time
+    if (detectedDates && detectedDates.length > 0) {
+      let parsedDate = new Date(detectedDates[0]);
+
+      if (detectedTimes && detectedTimes.length > 0) {
+        const timeStr = detectedTimes[0];
+        // Time format comes from Native module: "08:34 PM" or "12:30 AM"
+        const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+        if (match) {
+          let hours = parseInt(match[1]);
+          const minutes = parseInt(match[2]);
+          const ampm = match[3].toUpperCase();
+
+          if (ampm === "PM" && hours < 12) hours += 12;
+          if (ampm === "AM" && hours === 12) hours = 0;
+
+          parsedDate.setHours(hours, minutes, 0, 0);
+        }
+      }
+
+      setTransactionDateTime(parsedDate);
     }
   }, [extrectedReceiptData]);
 

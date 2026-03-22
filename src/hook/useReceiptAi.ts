@@ -14,6 +14,8 @@ export type ReceiptAIResult = {
   category_name: string;
   category_id: number;
   confidence: number;
+  detectedDates?: string[];
+  detectedTimes?: string[];
 };
 
 type RunArgs = {

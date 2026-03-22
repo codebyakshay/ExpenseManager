@@ -30,9 +30,9 @@ export function useReceiptProcessor() {
 
       try {
         // 1️⃣ Run offline OCR
-        const ocrLines = await runLocalOCR(imageUri);
+        const ocrResult = await runLocalOCR(imageUri);
 
-        if (!ocrLines || ocrLines.length === 0) {
+        if (!ocrResult || ocrResult.textLines.length === 0) {
           return null;
         }
 
@@ -50,10 +50,15 @@ export function useReceiptProcessor() {
         setStage("ai");
         const result = await runAI({
           categories,
-          ocrData: ocrLines,
+          ocrData: ocrResult.textLines,
         });
 
-        return result;
+        // Merge native dates and times into the AI result
+        return {
+          ...result,
+          detectedDates: ocrResult.detectedDates,
+          detectedTimes: ocrResult.detectedTimes,
+        };
       } catch (e: any) {
         setError(e);
         throw e;

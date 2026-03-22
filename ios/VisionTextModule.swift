@@ -121,9 +121,71 @@ class VisionTextModule: NSObject {
                 ]
             }
 
+            // ────────────────────────────────────────────────
+            //   APPLE'S NSDATADETECTOR API FOR DATE EXTRACTION
+            // ────────────────────────────────────────────────
+            let fullText = results.compactMap { $0["text"] as? String }.joined(separator: "\n")
+            var detectedDates: [String] = []
+            var detectedTimes: [String] = []
+            
+            // 1. Detect Dates
+            if let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) {
+                let matches = detector.matches(in: fullText, options: [], range: NSRange(location: 0, length: fullText.utf16.count))
+                let formatter = ISO8601DateFormatter()
+                
+                for match in matches {
+                    if match.resultType == .date, let date = match.date {
+                        detectedDates.append(formatter.string(from: date))
+                    }
+                }
+            }
+            
+            // 2. Detect Times (Regex is highly reliable for raw receipts)
+            let timePattern = "\\b(0?[0-9]|1[0-9]|2[0-3]):([0-5][0-9])(?:\\s*(?i)(am|pm|a|p))?\\b"
+            if let timeRegex = try? NSRegularExpression(pattern: timePattern, options: .caseInsensitive) {
+                let nsText = fullText as NSString
+                let timeMatches = timeRegex.matches(in: fullText, options: [], range: NSRange(location: 0, length: nsText.length))
+                
+                for tMatch in timeMatches {
+                    let hourStr = nsText.substring(with: tMatch.range(at: 1))
+                    let minStr = nsText.substring(with: tMatch.range(at: 2))
+                    
+                    var ampm = ""
+                    if tMatch.range(at: 3).location != NSNotFound {
+                        ampm = nsText.substring(with: tMatch.range(at: 3)).uppercased()
+                        if ampm == "A" { ampm = "AM" }
+                        if ampm == "P" { ampm = "PM" }
+                    }
+                    
+                    if let hr = Int(hourStr) {
+                        var finalHr = hr
+                        var finalAmPm = ampm
+                        
+                        // Parse 24hr or infer AM/PM
+                        if ampm.isEmpty {
+                            if hr >= 12 {
+                                finalAmPm = "PM"
+                                if hr > 12 { finalHr = hr - 12 }
+                            } else {
+                                finalAmPm = "AM"
+                                if hr == 0 { finalHr = 12 }
+                            }
+                        } else {
+                            if hr == 0 { finalHr = 12 }
+                            if hr > 12 { finalHr = hr - 12 }
+                        }
+                        
+                        let formattedTime = String(format: "%02d:%@ %@", finalHr, minStr, finalAmPm)
+                        detectedTimes.append(formattedTime)
+                    }
+                }
+            }
+
             DispatchQueue.main.async {
               var payload: [String: Any] = [
-                  "ocrResults": results
+                  "ocrResults": results,
+                  "detectedDates": detectedDates,
+                  "detectedTimes": detectedTimes // ← Sends 12-hour formatted times back!
               ]
 
               if let uri = processedImageUri {
